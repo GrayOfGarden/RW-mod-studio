@@ -261,3 +261,112 @@ namespace __NS__
         }
     }
 
+    // ---- vehicles further, saddles, horse races ----
+    public class StudioVehicleExtrasTest : GameComponent
+    {
+        public static int honked, hitched, lightsOn, requests, garageRepairs, garageParts;
+        public static float garageFuel;
+        public StudioVehicleExtrasTest(Game g) { }
+        int at = -1, step; Pawn driver; Apparel_StudioVehicle car, parked; StudioActivityDef race; Pawn ra, rb;
+        public override void FinalizeInit() { base.FinalizeInit(); at = SelfTest.On ? Find.TickManager.TicksGame + 5200 : -1; }
+        public override void GameComponentTick()
+        {
+            if (at < 0 || Find.TickManager.TicksGame < at) return;
+            var map = VT.Map; if (map == null) { at = -1; return; }
+            try { Step(map); } catch (Exception e) { Log.Error("[Studio Events] self test: vehicles further failed: " + e); at = -1; }
+        }
+        static ModExtension_StudioVehicle X(ThingDef d) => d.GetModExtension<ModExtension_StudioVehicle>();
+        void Step(Map map)
+        {
+            int now = Find.TickManager.TicksGame;
+            if (step == 0)
+            {
+                var vdefs = DefDatabase<ThingDef>.AllDefsListForReading.Where(d => X(d) != null).ToList();
+                var lit = vdefs.FirstOrDefault(d => X(d).lightRadius > 0f || X(d).hornRadius > 0f || X(d).canTow);
+                driver = VT.NewColonist(map, map.Center + new IntVec3(-25, 0, -25));
+                if (lit != null && driver != null)
+                {
+                    car = (Apparel_StudioVehicle)ThingMaker.MakeThing(lit, GenStuff.DefaultStuffFor(lit));
+                    car.Fuel?.Refuel(car.Fuel.Props.fuelCapacity);
+                    driver.apparel.Wear(car, false);
+                    // the horn: two wild animals close by
+                    var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.defName == "Deer") ?? DefDatabase<PawnKindDef>.AllDefsListForReading.First(k => k.RaceProps.Animal);
+                    for (int i = 0; i < 2; i++) GenSpawn.Spawn(PawnGenerator.GeneratePawn(kind, null), VT.Open(map, driver.Position, 4), map);
+                    if (car.X.hornRadius > 0f) StudioVehicleExtras.Honk(car, driver);
+                    // a trailer (or any parked vehicle) to tow
+                    var tdef = vdefs.FirstOrDefault(d => X(d).trailer) ?? (car.X.towAny ? lit : null);
+                    if (car.X.canTow && tdef != null)
+                    {
+                        var tr = (Apparel_StudioVehicle)GenSpawn.Spawn(ThingMaker.MakeThing(tdef, GenStuff.DefaultStuffFor(tdef)), VT.Open(map, driver.Position, 2), map);
+                        float before = car.GetStatValue(StatDefOf.Mass);
+                        StudioVehicleExtras.Hitch(car, tr);
+                        VT.Log("towing: " + car.LabelShort + " hitched " + tr.LabelShort + ": " + (car.Towed == tr) + ", the driver can carry " + MassUtility.Capacity(driver).ToString("0") + " kg (trunk + trailer " + car.TrunkRoom.ToString("0") + ", Harmony part " + StudioVehicles.harmonyTrunks + "), speed " + driver.GetStatValue(StatDefOf.MoveSpeed).ToString("0.0"));
+                    }
+                    VT.Log("vehicles further: " + driver.LabelShort + " drives " + car.LabelShort + " (lights " + car.X.lightRadius + ", horn " + car.X.hornRadius + ", tows " + car.X.canTow + "), the horn scared " + honked + " animal(s)");
+                }
+                else VT.Log("vehicles further: no vehicle with lights / horn / towing in this mod");
+                // a garage: a damaged parked vehicle with little fuel next to it
+                var gdef = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => d.HasModExtension<ModExtension_StudioGarage>());
+                var pdef = vdefs.FirstOrDefault(d => !X(d).trailer && d.useHitPoints);
+                if (gdef != null && pdef != null)
+                {
+                    var gc = VT.Open(map, new IntVec3(30, 0, map.Size.z - 30), 8);
+                    foreach (var z in GenAdj.OccupiedRect(gc, Rot4.North, gdef.size).ExpandedBy(2)) if (z.InBounds(map)) foreach (var th in z.GetThingList(map).Where(th => !(th is Pawn) && th.def.destroyable && !(th is Mote)).ToList()) th.Destroy();
+                    var g = GenSpawn.Spawn(ThingMaker.MakeThing(gdef, GenStuff.DefaultStuffFor(gdef)), gc, map, Rot4.North);
+                    g.SetFaction(Faction.OfPlayer);
+                    if (g.TryGetComp<CompPowerTrader>() is CompPowerTrader pt) pt.PowerOn = true;
+                    g.TryGetComp<CompRefuelable>()?.Refuel(999f);
+                    parked = (Apparel_StudioVehicle)GenSpawn.Spawn(ThingMaker.MakeThing(pdef, GenStuff.DefaultStuffFor(pdef)), gc + new IntVec3(0, 0, -(gdef.size.z / 2 + 1)), map);
+                    parked.HitPoints = parked.MaxHitPoints / 3;
+                    parked.Fuel?.ConsumeFuel(parked.Fuel.Fuel * 0.8f);
+                    gdef.GetModExtension<ModExtension_StudioGarage>().partsPerDay = 2000f;   // the test: parts come back within seconds
+                    var vk = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.race?.HasComp(typeof(CompStudioVehicleParts)) == true);
+                    if (vk != null) { var vp = (Pawn)GenSpawn.Spawn(PawnGenerator.GeneratePawn(vk, Faction.OfPlayer), gc + new IntVec3(gdef.size.x / 2 + 1, 0, 0), map); var pp = vp.TryGetComp<CompStudioVehicleParts>(); var steel = pp.Props.parts.FirstOrDefault()?.thing; if (steel != null) pp.missing[steel] = 2; }
+                    VT.Log("garage " + gdef.defName + " placed; parked " + parked.LabelShort + " at " + parked.HitPoints + "/" + parked.MaxHitPoints + " hp, fuel " + (parked.Fuel?.Fuel.ToString("0") ?? "-"));
+                }
+                // a request incident
+                var req = DefDatabase<IncidentDef>.AllDefsListForReading.FirstOrDefault(i => i.workerClass == typeof(IncidentWorker_StudioRequest));
+                if (req != null)
+                {
+                    var parms = StorytellerUtility.DefaultParmsNow(req.category, map);
+                    bool ok = req.Worker.CanFireNow(parms) && req.Worker.TryExecute(parms);
+                    var s = Find.WorldObjects.Settlements.FirstOrDefault(x => x.GetComponent<TradeRequestComp>() is TradeRequestComp c && c.ActiveRequest);
+                    VT.Log("request " + req.defName + ": fired " + ok + (s != null ? ", " + s.LabelCap + " asks for " + s.GetComponent<TradeRequestComp>().requestCount + " " + s.GetComponent<TradeRequestComp>().requestThingDef?.label : ""));
+                }
+                // saddles: put one on a mount
+                var sdef = DefDatabase<ThingDef>.AllDefsListForReading.Where(d => d.HasModExtension<ModExtension_StudioSaddle>()).OrderByDescending(d => d.GetModExtension<ModExtension_StudioSaddle>().statOffsets.Count).FirstOrDefault();
+                var mount = map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer).FirstOrDefault(a => a.RaceProps.Animal && StudioMounts.Comp(a) != null && sdef != null && sdef.GetModExtension<ModExtension_StudioSaddle>().Fits(a));
+                if (sdef != null && mount == null)
+                {
+                    var mk = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.race?.HasComp(typeof(CompStudioMount)) == true && k.RaceProps.Animal && sdef.GetModExtension<ModExtension_StudioSaddle>().Fits(PawnGenerator.GeneratePawn(k, Faction.OfPlayer)));
+                    if (mk != null) mount = (Pawn)GenSpawn.Spawn(PawnGenerator.GeneratePawn(mk, Faction.OfPlayer), VT.Open(map, map.Center, 10), map);
+                }
+                if (sdef != null && mount != null)
+                {
+                    float sp = mount.GetStatValue(StatDefOf.MoveSpeed);
+                    var armor = StatDefOf.ArmorRating_Sharp; float ar = mount.GetStatValue(armor);
+                    StudioMountGear.PutOn(mount, ThingMaker.MakeThing(sdef, GenStuff.DefaultStuffFor(sdef)));
+                    int nodes = StudioMounts.Comp(mount).CompRenderNodes()?.Count ?? 0;
+                    VT.Log("saddle " + sdef.defName + " on " + mount.LabelShort + ": worn " + StudioMountGear.Gear(mount).Count() + ", picture nodes " + nodes + ", speed " + sp.ToString("0.00") + " -> " + mount.GetStatValue(StatDefOf.MoveSpeed).ToString("0.00") + ", sharp armour " + ar.ToStringPercent() + " -> " + mount.GetStatValue(armor).ToStringPercent());
+                }
+                // a horse race: two colonists, two mounts
+                race = DefDatabase<StudioActivityDef>.AllDefsListForReading.FirstOrDefault(a => a.steps.Any(s => s.kind == ActivityStepKind.Race));
+                if (race != null)
+                {
+                    ra = VT.NewColonist(map, map.Center + new IntVec3(25, 0, 25)); rb = VT.NewColonist(map, ra.Position);
+                    var mk = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.race?.HasComp(typeof(CompStudioMount)) == true && k.RaceProps.Animal);
+                    if (ra != null && rb != null && mk != null)
+                    {
+                        for (int i = 0; i < 2; i++) { var h = PawnGenerator.GeneratePawn(mk, Faction.OfPlayer); GenSpawn.Spawn(h, VT.Open(map, ra.Position, 3), map); if (h.training != null) foreach (var td in DefDatabase<TrainableDef>.AllDefs) if (h.training.CanAssignToTrain(td).Accepted) h.training.Train(td, ra, true); }
+                        StudioActivities.Start(race, ra, rb, true);
+                        VT.Log("horse race " + race.defName + ": " + ra.LabelShort + " and " + rb.LabelShort + " ordered to race (" + ra.CurJobDef?.defName + " / " + rb.CurJobDef?.defName + ")");
+                    }
+                }
+                step = 1; at = now + 2500; return;
+            }
+            VT.Log("vehicles further after 40 s: lights turned on " + lightsOn + " time(s), hitched " + hitched + ", requests " + requests + ", garage repairs " + garageRepairs + " (parked now " + (parked != null ? parked.HitPoints + "/" + parked.MaxHitPoints + " hp" : "-") + "), garage fuel " + garageFuel.ToString("0.0") + ", garage parts " + garageParts + "; saddles put on " + StudioMountTest.saddled + ", saddle pictures " + StudioMountTest.saddleNodes + "; races won " + StudioActivityTest.races + (ra != null ? " (" + ra.LabelShort + " now " + ra.CurJobDef?.defName + ")" : ""));
+            if (driver != null && car != null && driver.apparel.WornApparel.Contains(car)) car.Exit(driver);
+            at = -1;
+        }
+    }
+
