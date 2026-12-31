@@ -415,3 +415,60 @@ window.BUILD_TEMPLATES.push(
   </ThingDef>`] },
 );
 
+// ---- 🔧 parts and repair (vehicle-creatures or any creature), 👻 walks through walls ----
+const PARTS = {
+  idx: (e) => AR.compIndex(e, 'CompProperties_StudioVehicleParts'),
+  card(card) {
+    const e = AR.el(); const k = PARTS.idx(e); if (k < 0) return;
+    const x = AR.kids(AR.child(e, 'comps'))[k]; const P = `comps/li[${k}]/`;
+    AR.kids(AR.child(x, 'parts')).forEach((li, i) => {
+      const r = el('div', 'whrow');
+      const w = StudioEventsUI.defInput('ThingDef', AR.val(li, 'thing') || '', (v) => AR.set(`${P}parts/li[${i}]/thing`, v)); w.dataset.key = 'pt#thing#' + i;
+      const del = el('button', 'mini fdel', '×'); del.dataset.key = 'pt#del#' + i; del.onclick = () => Builder.edit([{ op: 'remove', path: `${P}parts/li[${i}]` }]);
+      r.append(w, el('span', 'small dim', t('pt.count')), AR.num(AR.val(li, 'count'), '1', 'pt#count#' + i, (v) => AR.set(`${P}parts/li[${i}]/count`, v)), del);
+      card.appendChild(r);
+    });
+    const add = StudioEventsUI.defInput('ThingDef', '', (v) => v && Builder.edit([{ op: 'addItem', path: P + 'parts', value: '' }, { op: 'set', path: P + 'parts/li[last]/thing', value: v }, { op: 'set', path: P + 'parts/li[last]/count', value: '5' }])); add.dataset.key = 'pt#add';
+    AR.row(card, t('pt.add'), add);
+    const n = (f, ph, key) => AR.num(AR.val(x, f), ph, 'pt#' + key, (v) => AR.set(P + f, v));
+    AR.row(card, t('pt.perPart'), n('damagePerPart', '10', 'perPart'), t('pt.perPartHelp'));
+    AR.row(card, t('pt.slowest'), n('slowestSpeed', '0.35', 'slowest'), t('pt.slowestHelp'));
+    AR.row(card, t('pt.work'), n('workPerPart', '400', 'work'), t('pt.workHelp'));
+    AR.row(card, t('pt.heal'), AR.check(AR.val(x, 'healOnRepair') !== 'false', 'pt#heal', (on) => AR.set(P + 'healOnRepair', on ? '' : 'false')), t('pt.auto'), AR.check(AR.val(x, 'autoRepair') !== 'false', 'pt#auto', (on) => AR.set(P + 'autoRepair', on ? '' : 'false')));
+    card.appendChild(el('div', 'small dim', t('pt.help')));
+  },
+  async add() {
+    const ns = await StudioEventsUI.namespace();
+    const ops = [{ op: 'addItem', path: 'comps', cls: ns + '.CompProperties_StudioVehicleParts' }];
+    for (const [th, c] of [['Steel', '40'], ['ComponentIndustrial', '2']]) ops.push({ op: 'addItem', path: 'comps/li[last]/parts', value: '' }, { op: 'set', path: 'comps/li[last]/parts/li[last]/thing', value: th }, { op: 'set', path: 'comps/li[last]/parts/li[last]/count', value: c });
+    ops.push({ op: 'addItem', path: 'inspectorTabs', value: ns + '.ITab_StudioVehicleParts' });
+    const r = await Builder.edit(ops);
+    await MOUNTS.ensureShared(await Builder.prefix()); await StudioEventsUI.build();
+    return r;
+  },
+};
+const PHASE = {
+  idx: (e) => WhenUI.extIndex(e, 'ModExtension_StudioPhasing'),
+  card(card) {
+    const e = AR.el(); const k = PHASE.idx(e); if (k < 0) return;
+    const x = AR.kids(AR.child(e, 'modExtensions'))[k]; const P = `modExtensions/li[${k}]/`;
+    AR.row(card, t('ph.speed'), AR.num(AR.val(x, 'speedFactor'), '0.8', 'ph#speed', (v) => AR.set(P + 'speedFactor', v)), t('ph.speedHelp'));
+    AR.row(card, t('ph.only'), AR.check(AR.val(x, 'onlyWhenBlocked') !== 'false', 'ph#only', (on) => AR.set(P + 'onlyWhenBlocked', on ? '' : 'false')), t('ph.onlyHelp'));
+    MOUNTS.harmonyRow(card);
+    card.appendChild(el('div', 'small dim', t('ph.help')));
+  },
+  async add() {
+    const ns = await StudioEventsUI.namespace();
+    const r = await Builder.edit([{ op: 'addItem', path: 'modExtensions', cls: ns + '.ModExtension_StudioPhasing' }]);
+    await MOUNTS.ensureShared(await Builder.prefix()); await StudioEventsUI.build();
+    return r;
+  },
+};
+Object.assign(window.BUILD_SPECIALS, {
+  partsCard: { has: () => PARTS.idx(AR.el()) >= 0, add: () => PARTS.add(), render: (card) => PARTS.card(card) },
+  phaseCard: { has: () => PHASE.idx(AR.el()) >= 0, add: () => PHASE.add(), render: (card) => PHASE.card(card) },
+});
+window.BUILD_CAPS.push(
+  { id: 'partsCard', g: 'animal', special: 'partsCard', t: ['🔧 Parts and repair: materials it is made of, slower when damaged, repaired with them', '🔧 Piezas y reparación: materiales de los que está hecho, más lento al dañarse, se repara con ellos'], kinds: ['animal', 'race'] },
+  { id: 'phaseCard', g: 'body', special: 'phaseCard', t: ['👻 Walks through walls (phasing)', '👻 Atraviesa paredes'], kinds: ['animal', 'race'] },
+);
