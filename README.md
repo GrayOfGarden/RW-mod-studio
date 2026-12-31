@@ -11,15 +11,19 @@ ENGLISH
   - It does not send anything anywhere. It only connects if you ask for the reference files of the other version of the game (nuget.org).
   - The manual is next to this file. Inside the program: the tab "Guides", and Pip, at the bottom left.
 
+  to use it, download RW-mod.studio.exe and the code files, unzip the archives and put the .exe inside it, run and start making mods
+
 ESPAÑOL
   Haz mods para RimWorld 1.6 y 1.7: armas, animales, pueblos, historias, lugares... sin código, o con él.
-  - Necesitas RimWorld en este ordenador, y Windows 10 u 11 (64 bits).
+  - Necesitas RimWorld en el ordenador, y Windows 10 u 11 (64 bits).
   - Copia portátil: descomprime la carpeta entera donde quieras y abre "RW-mod studio.exe".
   - Windows puede decir que no conoce este programa: no está firmado (una firma cuesta dinero cada año). "Más información" > "Ejecutar de todas formas".
     Hazlo solo si te lo ha dado la persona que lo hace.
   - Tus mods van a Documentos\RW-mod studio. Tus partidas no se tocan nunca.
   - No envía nada a ningún sitio. Solo se conecta si le pides los archivos de referencia de la otra versión del juego (nuget.org).
   - El manual está junto a este archivo. Dentro del programa: la pestaña "Guías", y Pip, abajo a la izquierda.
+
+  para usarlo, descarga RW-mod.studio.exe y los archivos del codigo, descomprime los archivos y pon el .exe en la carpeta, inicialo y empieza a hacer mods
 
 LICENCE / LICENCIA
   Free. Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc.
