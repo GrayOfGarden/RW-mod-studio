@@ -269,3 +269,71 @@ namespace __NS__
         }
     }
 
+    // ---- S-c: a weapon into the hands for a while ----
+    public class Action_SummonWeapon : EventAction
+    {
+        public ThingDef weapon; public StudioPool pool; public ThingDef stuff;
+        public QualityCategory quality = QualityCategory.Normal;
+        public float hours = 1f;              // 0 = it stays
+        public override void Do(EventContext c, Thing t)
+        {
+            if (!(t is Pawn p) || p.equipment == null || p.Dead) return;
+            var d = weapon ?? pool?.RollOne()?.def as ThingDef;
+            if (d == null || !d.IsWeapon) return;
+            var w = (ThingWithComps)ThingMaker.MakeThing(d, d.MadeFromStuff ? (stuff ?? GenStuff.DefaultStuffFor(d)) : null);
+            w.TryGetComp<CompQuality>()?.SetQuality(quality, ArtGenerationContext.Colony);
+            var old = p.equipment.Primary;
+            if (old != null) p.equipment.TryTransferEquipmentToContainer(old, p.inventory.innerContainer);
+            p.equipment.AddEquipment(w);
+            if (p.Spawned) FleckMaker.Static(p.Position, p.Map, FleckDefOf.PsycastSkipInnerExit, 0.8f);
+            GameComponent_StudioSummonedWeapons.Add(p, w, old, hours > 0f ? Mathf.RoundToInt(hours * 2500f) : -1);
+            if (Prefs.DevMode && SelfTest.On) StudioStandTest.weapons++;
+        }
+    }
+    public class GameComponent_StudioSummonedWeapons : GameComponent
+    {
+        public class Entry : IExposable
+        {
+            public Pawn pawn; public ThingWithComps weapon, old; public int until;
+            public void ExposeData() { Scribe_References.Look(ref pawn, "pawn"); Scribe_References.Look(ref weapon, "weapon"); Scribe_References.Look(ref old, "old"); Scribe_Values.Look(ref until, "until"); }
+        }
+        public List<Entry> list = new List<Entry>();
+        public GameComponent_StudioSummonedWeapons(Game g) { }
+        public static void Add(Pawn p, ThingWithComps w, ThingWithComps old, int ticks)
+        {
+            var me = Current.Game.GetComponent<GameComponent_StudioSummonedWeapons>(); if (me == null) return;
+            me.list.Add(new Entry { pawn = p, weapon = w, old = old, until = ticks > 0 ? Find.TickManager.TicksGame + ticks : -1 });
+        }
+        public override void GameComponentTick()
+        {
+            if (list.Count == 0 || Find.TickManager.TicksGame % 60 != 21) return;
+            int now = Find.TickManager.TicksGame;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                var e = list[i];
+                if (e.weapon == null || e.weapon.Destroyed) { list.RemoveAt(i); continue; }
+                bool held = e.pawn != null && !e.pawn.Dead && e.pawn.equipment?.Primary == e.weapon;
+                if (held && (e.until < 0 || now < e.until)) continue;
+                // the time is up, or it left the hands: it vanishes, the old weapon comes back
+                var map = e.weapon.MapHeld; var at = e.weapon.PositionHeld;
+                if (e.pawn?.equipment?.Primary == e.weapon) e.pawn.equipment.Remove(e.weapon);
+                if (map != null) FleckMaker.Static(at, map, FleckDefOf.PsycastSkipInnerExit, 0.7f);
+                e.weapon.Destroy(DestroyMode.Vanish);
+                if (e.pawn != null && !e.pawn.Dead && e.old != null && e.pawn.inventory.innerContainer.Contains(e.old) && e.pawn.equipment.Primary == null)
+                {
+                    e.pawn.inventory.innerContainer.Remove(e.old);
+                    e.pawn.equipment.AddEquipment(e.old);
+                }
+                list.RemoveAt(i);
+                if (Prefs.DevMode && SelfTest.On) StudioStandTest.weaponsGone++;
+            }
+        }
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Collections.Look(ref list, "studioSummonedWeapons", LookMode.Deep);
+            if (list == null) list = new List<Entry>();
+            if (Scribe.mode == LoadSaveMode.PostLoadInit) list.RemoveAll(e => e == null || e.weapon == null);
+        }
+    }
+
