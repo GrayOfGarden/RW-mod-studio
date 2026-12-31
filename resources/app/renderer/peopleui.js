@@ -115,3 +115,16 @@ window.BUILD_CATS.push({ id: 'story', icon: '📖', t: ['Storytelling and flow',
   );
 }
 
+// MOD FRAMEWORKS: kinds that exist only when a framework mod is on (copies of what your active mods have)
+window.BUILD_CATS.push({ id: 'frameworks', icon: '🧩', t: ['Mod frameworks (when installed)', 'Frameworks de mods (si están instalados)'] });
+window.BUILD_TEMPLATES.push(
+  STUDIO_COPY('harCopy2', 'frameworks', '👽', 'AlienRace.ThingDef_AlienRace', 'Humanoid Alien Races: race', 'Humanoid Alien Races: raza', ['my aliens', 'mis alienígenas'], 'Races'),
+  STUDIO_COPY('harBackstoryCopy', 'frameworks', '📘', 'AlienRace.AlienBackstoryDef', 'Humanoid Alien Races: backstory', 'Humanoid Alien Races: trasfondo', ['my backstory', 'mi trasfondo'], 'Races'),
+  STUDIO_COPY('vefProjectileCopy', 'frameworks', '🔥', 'VEF.Weapons.ExpandableProjectileDef', 'Vanilla Expanded: expandable projectile (flamethrower beams…)', 'Vanilla Expanded: proyectil expansible (rayos de lanzallamas…)', ['amber beam', 'rayo ámbar'], 'Weapons'),
+  STUDIO_COPY('vefProjectileOldCopy', 'frameworks', '🔥', 'VFECore.ExpandableProjectileDef', 'Vanilla Expanded (older): expandable projectile', 'Vanilla Expanded (antiguo): proyectil expansible', ['amber beam', 'rayo ámbar'], 'Weapons'),
+  STUDIO_COPY('kcsgLayoutCopy', 'frameworks', '🏰', 'KCSG.StructureLayoutDef', 'KCSG structure layout (buildings for map generation)', 'Plano de estructura KCSG (edificios para generar mapas)', ['amber ruins', 'ruinas ámbar'], 'Structures'),
+  STUDIO_COPY('kcsgSymbolCopy', 'frameworks', '🔣', 'KCSG.SymbolDef', 'KCSG symbol (a letter of a layout)', 'Símbolo KCSG (una letra de un plano)', ['amber symbol', 'símbolo ámbar'], 'Structures'),
+  STUDIO_COPY('itemProcessorCopy', 'frameworks', '⚙', 'ItemProcessor.CombinationDef', 'Item Processor: machine recipe', 'Item Processor: receta de máquina', ['amber press', 'prensa ámbar'], 'Machines'),
+  STUDIO_COPY('vehicleCopy', 'frameworks', '🚙', 'Vehicles.VehicleDef', 'Vehicle Framework: vehicle', 'Vehicle Framework: vehículo', ['amber cart', 'carro ámbar'], 'Vehicles'),
+  STUDIO_COPY('hugsNewsCopy', 'frameworks', '📰', 'HugsLib.UpdateFeatureDef', 'HugsLib: update news shown to players', 'HugsLib: novedades que ven los jugadores', ['amber news', 'novedades ámbar'], 'News'),
+);
