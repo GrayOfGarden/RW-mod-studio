@@ -144,3 +144,57 @@ window.BUILD_TEMPLATES.push(
     </apparel>
   </ThingDef>`] },
 );
+
+// BODY SWITCHES on a hediff: no bleeding, no pain, never hungry / tired / bored, can't sleep, no mental breaks, immune to
+// diseases, fast healing… - the game's own HediffStage fields, on the first stage (one tick each).
+const BodySwitches = {
+  LIST: [
+    ['noBleed', 'totalBleedFactor', '0'], ['noPain', 'painFactor', '0'],
+    ['noHunger', 'need:Food'], ['noRest', 'need:Rest'], ['noJoy', 'need:Joy'], ['noComfort', 'need:Comfort'], ['noBeauty', 'need:Beauty'], ['noOutdoors', 'need:Outdoors'],
+    ['noSleep', 'blocksSleeping', 'true'], ['noBreaks', 'blocksMentalBreaks', 'true'], ['noInspire', 'blocksInspirations', 'true'],
+    ['noPoison', 'foodPoisoningChanceFactor', '0'], ['infertile', 'fertilityFactor', '0'], ['fastHeal', 'naturalHealingFactor', '4'], ['regrow', 'regeneration', '100'],
+    ['noDisease', 'immune:Flu,Plague,Malaria,SleepingSickness,GutWorms,MuscleParasites,FibrousMechanites,SensoryMechanites,WoundInfection,FoodPoisoning'],
+    ['noFire', 'damage:Flame', '0'], ['noToxic', 'damage:ToxGas', '0'], ['noVacuum', 'preventVacuumBurns', 'true'],
+  ],
+  render(card, d) {
+    const e = BodyNodes.defElement();
+    const stage = e && [...([...e.children].find(c => c.tagName === 'stages')?.children || [])][0];
+    const kid = (x, n) => x && [...x.children].find(c => c.tagName === n);
+    const has = ([, f, v]) => {
+      if (!stage) return false;
+      if (f.startsWith('need:')) return [...(kid(stage, 'disablesNeeds')?.children || [])].some(c => c.textContent.trim() === f.slice(5));
+      if (f.startsWith('immune:')) return (kid(stage, 'makeImmuneTo')?.children.length || 0) > 0;
+      if (f.startsWith('damage:')) return [...(kid(stage, 'damageFactors')?.children || [])].some(c => c.tagName === f.slice(7) || kid(c, 'damageDef')?.textContent.trim() === f.slice(7));
+      return kid(stage, f)?.textContent.trim() === v;
+    };
+    const box = el('div', 'bswitches');
+    for (const s of BodySwitches.LIST) {
+      const l = el('label', 'small'); const c = el('input'); c.type = 'checkbox'; c.checked = has(s); c.dataset.key = 'bs#' + s[0];
+      c.onchange = () => BodySwitches.toggle(s, c.checked, stage);
+      l.append(c, ' ' + t('bs.' + s[0])); box.appendChild(l);
+    }
+    card.append(box, el('div', 'small dim', t('bs.help')));
+  },
+  async toggle([, f, v], on, stage) {
+    const ops = [];
+    if (!stage) ops.push({ op: 'addItem', path: 'stages', value: '' });
+    const S0 = 'stages/li[0]/';
+    if (f.startsWith('need:')) ops.push(on ? { op: 'addItem', path: S0 + 'disablesNeeds', value: f.slice(5) } : { op: 'removeItem', path: S0 + 'disablesNeeds', value: f.slice(5) });
+    else if (f.startsWith('immune:')) { if (on) for (const h of f.slice(7).split(',')) ops.push({ op: 'addItem', path: S0 + 'makeImmuneTo', value: h }); else ops.push({ op: 'remove', path: S0 + 'makeImmuneTo' }); }
+    else if (f.startsWith('damage:')) {
+      // damageFactors is a list by name: <damageFactors><Flame>0</Flame></damageFactors>
+      ops.push(on ? { op: 'set', path: S0 + 'damageFactors/' + f.slice(7), value: v } : { op: 'remove', path: S0 + 'damageFactors/' + f.slice(7) });
+    }
+    else ops.push(on ? { op: 'set', path: S0 + f, value: v } : { op: 'remove', path: S0 + f });
+    return Builder.edit(ops);
+  },
+};
+// any switch already on (then the group shows by itself)
+BodySwitches.any = () => {
+  const e = BodyNodes.defElement();
+  const stage = e && [...([...e.children].find(c => c.tagName === 'stages')?.children || [])][0];
+  if (!stage) return false;
+  const names = new Set([...stage.children].map(c => c.tagName));
+  return ['totalBleedFactor', 'painFactor', 'disablesNeeds', 'blocksSleeping', 'blocksMentalBreaks', 'blocksInspirations', 'foodPoisoningChanceFactor', 'fertilityFactor', 'naturalHealingFactor', 'regeneration', 'makeImmuneTo', 'damageFactors', 'preventVacuumBurns'].some(n => names.has(n));
+};
+
