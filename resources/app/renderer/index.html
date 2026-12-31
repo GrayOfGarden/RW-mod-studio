@@ -17,6 +17,7 @@
   <div id="top">
     <span class="brand">RW-mod studio</span>
     <div id="wsbar">
+      <button class="wstab" data-ws="home" data-t="ws.home"></button>
       <button class="wstab" data-ws="overview" data-t="ws.overview"></button>
       <button class="wstab" data-ws="script" data-t="ws.script"></button>
       <button class="wstab" data-ws="art" data-t="ws.art"></button>
@@ -45,6 +46,30 @@
     </span>
   </div>
 
+  <!-- HOME: start screen -->
+  <div id="ws-home" class="ws">
+    <div class="home">
+      <div class="homecol newcol">
+        <h2 data-t="home.new"></h2>
+        <div class="formgrid">
+          <label data-t="home.modName"></label><input id="hName" type="text">
+          <label data-t="home.author"></label><input id="hAuthor" type="text">
+          <label>packageId</label><input id="hPackage" type="text">
+          <label data-t="home.where"></label><div class="row2"><input id="hWhere" type="text"><button id="hBrowse">…</button><button id="hDefault" data-t="home.default"></button></div>
+          <label data-t="home.versions"></label>
+          <div class="row2"><label><input type="checkbox" id="hV16" checked> 1.6</label> <label><input type="checkbox" id="hV17" checked> 1.7</label></div>
+        </div>
+        <div id="hTemplates" class="templates"></div>
+        <div id="hMsg" class="small"></div>
+      </div>
+      <div class="homecol recentcol">
+        <h2 data-t="home.recent"></h2>
+        <div id="hRecent" class="recent"></div>
+        <button id="btnOpen" data-t="ui.openFolder"></button>
+        <div id="hTip" class="tipbox"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- OVERVIEW -->
   <div id="ws-overview" class="ws hidden">
@@ -278,6 +303,7 @@
   <script src="app.js"></script>
   <script src="forms.js"></script>
   <script src="formulas.js"></script>
+  <script src="home.js"></script>
   <script src="safety.js"></script>
   <script src="findall.js"></script>
   <script src="overview.js"></script>
