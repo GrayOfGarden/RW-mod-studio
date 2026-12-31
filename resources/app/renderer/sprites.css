@@ -1,0 +1,102 @@
+/* THE SPRITE MAKER and the shape editor. */
+.sprcard { display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 4px; min-height: 116px; }
+.sprhead { display: flex; gap: 14px; align-items: stretch; border-radius: 5px; padding: 8px 10px; margin-bottom: 4px; }
+.sprpics { display: flex; gap: 10px; flex: 1; justify-content: center; align-items: center; }
+.mkshow .sprhead { flex-direction: column; min-height: 100%; box-sizing: border-box; margin: 0; } .mkshow .sprpics { flex-wrap: wrap; align-content: center; }
+.mkshow .sprside { width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+.sprpic { position: relative; }
+.sprcv { display: block; }
+.sprsmall { position: absolute; right: -4px; bottom: 14px; }
+.sprlab { text-align: center; font-size: 11px; color: #f2f2f2; text-shadow: 0 0 3px #000, 0 0 3px #000; min-height: 14px; }
+.sprside { width: 210px; display: flex; flex-direction: column; gap: 6px; background: rgba(30,31,34,.82); border-radius: 4px; padding: 8px; }
+.sprhand { color: #e8c37b; }
+.sprsw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid #0007; margin-right: 3px; vertical-align: -2px; flex: 0 0 auto; }
+.spred { display: grid; gap: 7px; }
+.sprsls { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 3px 16px; }
+.sprsl { display: grid; grid-template-columns: 108px 1fr 62px; gap: 6px; align-items: center; font-size: 12px; }
+.sprsl > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mkwin .sprsl input[type=number] { width: 62px; }
+.sprsl input[type=range] { width: 100%; min-width: 0; }
+.sprcol { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; }
+.sprcol input[type=color] { width: 30px; height: 22px; padding: 0; border: 1px solid #4a4e57; background: none; }
+.sprown { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 5px; max-height: 300px; overflow: auto; margin-top: 8px; }
+.sprownit { background: #6c8064; border: 2px solid transparent; border-radius: 4px; height: 60px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.sprownit img { max-width: 56px; max-height: 56px; } .sprownit.sel { border-color: #e8c37b; }
+.sprchoose .mkgrid { overflow: auto; }
+.sprbtns { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+/* the shape editor */
+.shedmain { flex: 1; min-height: 0; display: grid; grid-template-columns: 200px 340px minmax(0, 1fr); gap: 10px; }
+/* like in the makers: what can be changed on the left, what it looks like on the right */
+.shedmain > .shedviews { order: 3; }
+.shedleft { display: flex; flex-direction: column; gap: 6px; min-height: 0; } .shedleft select { width: 100% !important; }
+.shedlist { flex: 1; min-height: 0; overflow: auto; background: #1f2124; border-radius: 4px; padding: 4px; }
+.shedit { display: flex; align-items: center; gap: 4px; padding: 3px 5px; border-radius: 3px; cursor: pointer; font-size: 12px; }
+.shedit:hover { background: #2f3238; } .shedit.sel { background: #4a4128; } .shedit.near { background: #35301f; } .shedit.off { opacity: .45; }
+.shedname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shedeye { width: 14px; text-align: center; opacity: .7; }
+.shedviews { border-radius: 5px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; align-content: center; overflow: auto; }
+.shedview { position: relative; } .shedview canvas { display: block; }
+.shedover { position: absolute; left: 0; top: 0; cursor: grab; touch-action: none; }
+.shedprops { overflow: auto; min-height: 0; background: #1f2124; border-radius: 4px; padding: 6px 8px; }
+.shedprops .sprsl { grid-template-columns: 96px 1fr 58px; } .shedprops .sprsl input[type=number] { width: 58px; }
+.shedsec { display: grid; gap: 4px; margin-bottom: 9px; } .shedch { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; }
+.shedsec .whrow { flex-wrap: wrap; }
+.shedsec, .shedprops { min-width: 0; } .shedprops { overflow-x: hidden; }
+.shedsec > * { min-width: 0; } .shedprops select { max-width: 180px; } .shedprops .sefield { flex-wrap: wrap; }
+
+/* the sprite library */
+.slmain { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px 1fr; gap: 10px; }
+.slkits { overflow: auto; min-height: 0; background: #1f2124; border-radius: 4px; padding: 4px; }
+.slkit { display: grid; grid-template-columns: 22px 1fr auto; gap: 5px; align-items: center; padding: 5px 6px; border-radius: 3px; cursor: pointer; font-size: 12.5px; }
+.slkit:hover { background: #2f3238; } .slkit.sel { background: #4a4128; }
+.slname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slgrid { overflow: auto; min-height: 0; padding-right: 4px; } .slsec { margin: 8px 0 5px; font-weight: 600; } .slsec.dim { font-weight: 400; } .slsec:first-child { margin-top: 0; }
+.slcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 7px; }
+.slcard { position: relative; background: #2b2d31; border: 1px solid #3a3d44; border-radius: 5px; padding: 5px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; text-align: center; font-size: 12px; }
+.slcard:hover { border-color: #e8c37b; } .slpic { border-radius: 3px; display: flex; align-items: center; justify-content: center; padding: 3px 0; }
+.slout { position: absolute; right: 7px; top: 7px; opacity: .75; }
+.slkinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 5px; max-height: 268px; overflow: auto; }
+.slkind { border: 2px solid transparent; border-radius: 4px; padding: 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; min-width: 0; font-size: 11px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.slkind span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .slkind:hover { border-color: #fff8; } .slkind.sel { border-color: #e8c37b; }
+
+.sprink { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } div.sprink { margin-top: 6px; padding-top: 6px; border-top: 1px solid #3a3d44; }
+div.sprfilm { display: block; } .sprfilmtop { margin: 4px 0; } .sprmove { border-left: 3px solid #4f8840; padding: 3px 0 3px 8px; margin: 5px 0; } .sprmove .sprsls { margin-top: 3px; }
+.sprfilm .sprsl { width: 330px; grid-template-columns: 130px 1fr 62px; }
+.sprfilmshow { width: 100%; display: flex; flex-wrap: wrap; gap: 4px; } .sprfilmshow canvas { background: #0003; border-radius: 4px; }
+.sprink .sprsl { width: 270px; grid-template-columns: 60px 1fr 62px; }
+
+/* the colour card (colourui.js) */
+.tcstage { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin: 6px 0; } .tccv { border-radius: 5px; max-width: 100%; }
+.tcchips { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 120px; } .tcchips button { text-align: left; white-space: normal; } .tcchips button.active { border-color: #e8c37b; color: #e8c37b; }
+.tcrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 3px 0; } .tcrule { border: 1px solid #3a3d44; border-left: 3px solid #e8c37b; border-radius: 5px; padding: 6px 8px; margin: 6px 0; }
+.tcideas { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; } .tcideas button { white-space: normal; text-align: left; } .tcline { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+.tcpics { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .tcpic { width: 150px; height: 150px; object-fit: contain; background: #6c8064; border-radius: 5px; }
+.tcrow select { width: auto; max-width: 260px; }
+
+/* living nests (nestui.js) */
+.nssec { border: 1px solid #3a3d44; border-left: 3px solid #8fae6a; border-radius: 5px; padding: 6px 9px; margin: 7px 0; } .nssec > b { display: block; margin-bottom: 3px; }
+.nsrange { display: inline-flex; align-items: center; gap: 2px; } .nssec .sedef input { width: 150px; }
+.nschips { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 3px 0; } .nstag { background: #33363d; border-radius: 4px; padding: 1px 4px; font-size: 12px; }
+.nsdays { display: flex; flex-wrap: wrap; gap: 8px; } .nsday { background: #2a2c30; border-radius: 5px; padding: 4px 12px; text-align: center; }
+.nswhen { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0 5px 14px; } .nswhen .whbox { margin: 0; }
+select.whnot { width: auto; padding: 1px 2px; } select.whnot.on { color: #e08a7a; }
+/* move, turn and bend a piece; hair on a creature; a piece made by hand */
+.sprpose { margin-top: 6px; padding-top: 6px; border-top: 1px solid #3a3d44; display: grid; gap: 6px; } .sprposeon { font-weight: 600; } .sprposed { color: #e8c37b; }
+.sprposeg { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 6px 14px; } .sprposes { display: grid; gap: 2px; align-content: start; background: #1f2124; border-radius: 4px; padding: 5px 7px; } .sprposes .sprsl { grid-template-columns: 112px 1fr 58px; } .mkwin .sprposes .sprsl input[type=number] { width: 58px; } .sprposeside { color: #e8c37b; }
+.sprguest { display: grid; gap: 6px; background: #1f2124; border-radius: 4px; padding: 6px 8px; } .sprguest .slkinds { max-height: 190px; }
+.sprchoice { grid-template-columns: 108px 1fr; } .sprchoice select { width: 100%; min-width: 0; }
+.shedbar { display: flex; flex-wrap: wrap; gap: 3px; } .shedbar button { flex: 1 1 auto; min-width: 30px; } .shedbar button.off { opacity: .45; } .shedpal { width: 22px; height: 20px; padding: 0; border: 2px solid #3a3d44; } .shedpal.active { border-color: #e8c37b; }
+.shedoverfree { cursor: move; } .shedfree { outline: 1px dashed #fff3; border-radius: 4px; }
+/* cloned, added and deleted pieces */
+.mkline.extra { box-shadow: inset 3px 0 0 #6f9ac0; } .mkline.gone { opacity: .6; } .spradd { grid-template-columns: 130px 1fr; } .spradd select { max-width: 320px; } .sprsame { display: block; margin-bottom: 6px; } .sprback { cursor: pointer; }
+/* My sprites (spritemine.js) */
+.sprmine { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-height: 50vh; }
+.sprmineit { cursor: pointer; min-width: 0; text-align: center; } .sprmineit .sprownit { height: 84px; } .sprmineit img { max-width: 78px; max-height: 78px; }
+.sprmineit > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sprmineit.now > span { color: #e8c37b; }
+.sprgone { opacity: .45; text-decoration: line-through; }
+
+.sprdepth { margin-top: 6px; padding-top: 6px; border-top: 1px solid #3a3d44; } .sprdepth .sprsl { flex: 1 1 330px; max-width: 470px; grid-template-columns: 150px 1fr 62px; }
+
+/* replace a picture of the game (replacepic.js) */
+.replwin { width: min(860px, 84vw); max-height: 68vh; overflow: auto; } .replwin .sprown { max-height: none; } .replpics { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0; }
+.replpair { display: flex; gap: 6px; background: #6c8064; border-radius: 4px; padding: 6px; text-align: center; } .replpair img { width: 128px; height: 128px; object-fit: contain; display: block; } .replpair .dim { color: #e8eee4; }
