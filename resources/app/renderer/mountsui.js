@@ -240,3 +240,178 @@ window.BUILD_CAPS.push(
   { id: 'vehRules', g: 'worn', special: 'vehRules', t: ['🚦 Driving rules: keep driving for, ramming, areas, getting out', '🚦 Reglas al conducir: sigue conduciendo para, embestir, zonas, bajarse'], kinds: ['apparel', 'item'] },
 );
 
+// ---- templates ----
+window.BUILD_TEMPLATES.push(
+  { id: 'rideGameAnimal', cat: 'machines', icon: '🐎', t: ['A game (or mod) animal can be ridden', 'Un animal del juego (o de un mod) se puede montar'],
+    d: ['Pick any animal (a horse, a muffalo, one of a mod): a patch makes it rideable like Giddy-Up. Colonists ride it to far work, keep riding in battle, hunting, fleeing, hauling and penning, and it fights enemies next to it.', 'Elige cualquier animal (un caballo, un muffalo, uno de un mod): un parche lo hace montable como en Giddy-Up. Los colonos lo montan para ir a trabajos lejanos, siguen montados en combate, caza, huida, acarreo y al llevar animales al corral, y pelea contra enemigos a su lado.'],
+    label: ['horse', 'caballo'], file: 'Mounts', xml: [''], run: () => MOUNTS.rideGameAnimal() },
+  { id: 'vehicleEntity', cat: 'machines', icon: '🚙', t: ['Vehicle as a creature (only moves when driven)', 'Vehículo como criatura (solo se mueve si lo conducen)'],
+    d: ['A vehicle that is a creature, not worn: it stands parked by itself, a colonist rides it like a mount (right-click → Ride), it has its own health and burns fuel (chemfuel 1 each). Made at the machining table as a kit that stands up as the vehicle.', 'Un vehículo que es una criatura, no se lleva puesto: se queda aparcado solo, un colono lo monta como una montura (clic derecho → Montar), tiene su propia salud y quema combustible (quimiocombustible 1 cada uno). Se hace en la mesa de maquinaria como un kit que se levanta como el vehículo.'],
+    label: ['amber buggy', 'buggy ámbar'], file: 'VehicleCreatures',
+    after: async (main, P, N) => { await VehiclesUI.ensureShared(P); await MOUNTS.ensureShared(P); await VehicleArt.make('car', `Things/${P}/Vehicles/${N}`, '#3a7a5a', true); await VehicleArt.make('car', `Things/${P}/Vehicles/${N}Kit`, '#3a7a5a', false); },
+    xml: [`  <ThingDef ParentName="AnimalThingBase">
+    <defName>{P}_{N}</defName>
+    <label>{L}</label>
+    <description>{D}</description>
+    <statBases>
+      <MoveSpeed>1</MoveSpeed>
+      <MarketValue>1500</MarketValue>
+      <ComfyTemperatureMin>-100</ComfyTemperatureMin>
+      <ComfyTemperatureMax>200</ComfyTemperatureMax>
+      <ArmorRating_Sharp>0.4</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.3</ArmorRating_Blunt>
+      <Flammability>0.3</Flammability>
+      <ToxicResistance>1</ToxicResistance>
+      <Wildness>0</Wildness>
+    </statBases>
+    <race>
+      <body>MechanicalCentipede</body>
+      <fleshType>Mechanoid</fleshType>
+      <needsRest>false</needsRest>
+      <foodType>None</foodType>
+      <hasGenders>false</hasGenders>
+      <intelligence>Animal</intelligence>
+      <trainability>None</trainability>
+      <baseBodySize>2</baseBodySize>
+      <baseHealthScale>2.5</baseHealthScale>
+      <lifeExpectancy>1000</lifeExpectancy>
+      <thinkTreeMain>{P}_{N}Parked</thinkTreeMain>
+      <bloodDef IsNull="True" />
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+      <soundMeleeHitPawn>Pawn_Melee_MechanoidBash_HitPawn</soundMeleeHitPawn>
+      <soundMeleeHitBuilding>Pawn_Melee_MechanoidBash_HitBuilding</soundMeleeHitBuilding>
+      <soundMeleeMiss>Pawn_Melee_MechanoidBash_Miss</soundMeleeMiss>
+    </race>
+    <butcherProducts>
+      <Steel>40</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </butcherProducts>
+    <inspectorTabs>
+      <li>{NS}.ITab_StudioVehicleParts</li>
+    </inspectorTabs>
+    <tools>
+      <li>
+        <label>bumper</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>14</power>
+        <cooldownTime>2.5</cooldownTime>
+      </li>
+    </tools>
+    <comps>
+      <li Class="{NS}.CompProperties_StudioMount">
+        <speed>9</speed>
+        <fights>false</fights>
+        <fuelPerCell>0.04</fuelPerCell>
+        <mountDrawLower>0.1</mountDrawLower>
+      </li>
+      <li Class="{NS}.CompProperties_StudioVehicleParts">
+        <parts>
+          <li>
+            <thing>Steel</thing>
+            <count>60</count>
+          </li>
+          <li>
+            <thing>Plasteel</thing>
+            <count>10</count>
+          </li>
+          <li>
+            <thing>ComponentIndustrial</thing>
+            <count>4</count>
+          </li>
+        </parts>
+        <damagePerPart>8</damagePerPart>
+        <slowestSpeed>0.35</slowestSpeed>
+        <workPerPart>300</workPerPart>
+      </li>
+      <li Class="CompProperties_Refuelable">
+        <fuelCapacity>60</fuelCapacity>
+        <fuelFilter>
+          <thingDefs />
+        </fuelFilter>
+        <initialFuelPercent>1</initialFuelPercent>
+        <autoRefuelPercent>0.4</autoRefuelPercent>
+        <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+        <showFuelGizmo>true</showFuelGizmo>
+        <fuelLabel>Fuel</fuelLabel>
+        <fuelGizmoLabel>Fuel</fuelGizmoLabel>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="{NS}.ModExtension_StudioFuel">
+        <sources>
+          <li>
+            <thing>Chemfuel</thing>
+            <amount>1</amount>
+          </li>
+        </sources>
+      </li>
+    </modExtensions>
+  </ThingDef>`, `  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>{P}_{N}Kind</defName>
+    <label>{L}</label>
+    <race>{P}_{N}</race>
+    <combatPower>60</combatPower>
+    <ecoSystemWeight>0</ecoSystemWeight>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Things/{P}/Vehicles/{N}</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>2.6</drawSize>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>`, `  <ThinkTreeDef>
+    <defName>{P}_{N}Parked</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="JobGiver_Idle">
+          <ticks>600</ticks>
+        </li>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>`, `  <ThingDef ParentName="ResourceBase">
+    <defName>{P}_{N}Kit</defName>
+    <label>{L} kit</label>
+    <description>The parts of a {L}. Once made it stands up as the vehicle, parked, ready to drive.</description>
+    <graphicData>
+      <texPath>Things/{P}/Vehicles/{N}Kit</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <tickerType>Rare</tickerType>
+    <stackLimit>1</stackLimit>
+    <statBases>
+      <MarketValue>1500</MarketValue>
+      <Mass>40</Mass>
+      <WorkToMake>25000</WorkToMake>
+    </statBases>
+    <costList>
+      <Steel>160</Steel>
+      <ComponentIndustrial>5</ComponentIndustrial>
+    </costList>
+    <recipeMaker>
+      <recipeUsers>
+        <li>TableMachining</li>
+      </recipeUsers>
+      <workSkill>Crafting</workSkill>
+      <effectWorking>Smith</effectWorking>
+      <soundWorking>Recipe_Machining</soundWorking>
+    </recipeMaker>
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+    <comps>
+      <li Class="{NS}.CompProperties_StudioPawnMaker">
+        <kind>{P}_{N}Kind</kind>
+      </li>
+    </comps>
+  </ThingDef>`] },
+);
+
