@@ -86,3 +86,41 @@ button.active, .mini.active { background: #4a5f84; border-color: #6b86b8; color:
 .fmchart { border: 1px solid #333; border-radius: 4px; }
 .fmhow { max-width: 760px; line-height: 1.5; }
 
+/* STORIES: node editor */
+#ws-stories { display: flex; flex-direction: column; }
+#ws-stories.hidden { display: none; }
+.stbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #26282c; border-bottom: 1px solid #111; flex: none; }
+.stmain { flex: 1; min-height: 0; display: grid; grid-template-columns: 190px 1fr 330px; }
+.stlist { background: #1e2023; border-right: 1px solid #111; overflow: auto; padding: 4px; }
+.stfile { padding: 5px 8px; border-radius: 3px; cursor: pointer; font-size: 13px; }
+.stfile:hover { background: #2c2f35; }
+.stfile.sel { background: #3a3424; color: #fff; }
+.stcanvas { position: relative; overflow: hidden; background: #18191b; background-image: radial-gradient(#2b2d31 1px, transparent 1px); background-size: 22px 22px; cursor: grab; }
+.stworld { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.stsvg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.stlink { fill: none; stroke: #c9a45a; stroke-width: 2; opacity: 0.85; }
+.stlink.temp { stroke-dasharray: 5 4; }
+.stempty { position: absolute; left: 30px; top: 30px; }
+.stnode { position: absolute; background: #24262a; border: 1px solid #3c3f46; border-radius: 6px; box-shadow: 0 2px 8px #0008; font-size: 12px; cursor: default; }
+.stnode.sel { border-color: #e8c37b; box-shadow: 0 0 0 1px #e8c37b, 0 2px 8px #0008; }
+.sthead { display: flex; justify-content: space-between; gap: 6px; padding: 4px 8px; border-radius: 5px 5px 0 0; color: #fff; font-weight: 600; cursor: move; }
+.stid { opacity: 0.7; font-weight: normal; }
+.stin { position: absolute; left: -6px; top: 26px; width: 10px; height: 10px; border-radius: 50%; background: #c9a45a; border: 2px solid #18191b; }
+.stbody { padding: 4px 8px; color: #c8c8c8; max-height: 48px; overflow: hidden; }
+.stout { display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding: 1px 0 1px 8px; position: relative; }
+.stport { width: 11px; height: 11px; border-radius: 50%; background: #444; border: 2px solid #888; margin-right: -6px; cursor: crosshair; flex: none; }
+.stport.on { background: #c9a45a; border-color: #e8c37b; }
+.stside { background: #1e2023; border-left: 1px solid #111; overflow: auto; padding: 8px 10px; }
+.strow { display: flex; flex-direction: column; gap: 2px; margin: 5px 0; }
+.stlab { color: #aab; }
+.strow textarea { min-height: 60px; resize: vertical; }
+.stsub { margin-top: 10px; font-weight: 600; color: #e8c37b; font-size: 12px; }
+.stopt2 { padding-left: 14px; margin-bottom: 6px; flex-wrap: wrap; align-items: center; } .stoption.stopt2 input[type=number] { width: 52px; }
+.questhead { background: #2b2d33; padding: 8px 10px; border-radius: 4px; margin-bottom: 6px; } .questhead canvas { display: block; margin: 8px 0 4px; max-width: 100%; }
+.stoption { display: flex; gap: 4px; margin: 3px 0; }
+.stoption input[type=text] { flex: 1; }
+.stoption input[type=number] { width: 70px; }
+.stacts { display: flex; gap: 6px; margin: 10px 0 6px; }
+.stmenu { width: 290px; max-height: 440px; overflow: auto; }
+.stsw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
+.stbar button { white-space: nowrap; } .stbar > .small.dim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex-shrink: 1; } #stStatus { flex-shrink: 1; }
