@@ -1,0 +1,97 @@
+/* Forms: the def as a form beside (or instead of) the XML. */
+#tabrow { display: flex; height: 32px; background: #202124; border-bottom: 1px solid #111; }
+#tabrow #tabbar { flex: 1; border-bottom: none; min-width: 0; }
+#viewSwitch { display: flex; align-items: center; gap: 2px; padding: 0 6px; flex: none; }
+#viewSwitch button { padding: 2px 8px; font-size: 12px; }
+#viewSwitch button.active { background: #4a5f84; border-color: #6b86b8; color: #fff; }
+
+#editorWrap.mode-xml .formview { display: none; }
+#editorWrap.mode-form #editor { display: none; }
+#editorWrap.mode-form .formview { left: 0; }
+#editorWrap.mode-both #editor { right: calc(100% - var(--form-left, 52%)); }
+#editorWrap.mode-both .formview { left: var(--form-left, 52%); border-left: 1px solid #111; }
+.formview { overflow-x: hidden; position: absolute; top: 0; bottom: 0; right: 0; overflow-y: auto; background: #1f2023; padding: 8px 10px 40px; z-index: 2; }
+#editorWrap.mode-form .welcome, #editorWrap.mode-form .imageview { z-index: 3; }
+
+.fhead { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.fhead .fdefs { flex: 1; font-weight: 600; }
+.fkind { background: #3b4252; color: #cfe3ff; border-radius: 10px; padding: 2px 9px; font-size: 12px; white-space: nowrap; }
+.fchain { color: #8a9099; margin: 2px 0 6px; }
+.fnote { background: #2a2c30; border-left: 3px solid #e3b341; padding: 4px 8px; margin: 4px 0; border-radius: 3px; }
+.fattrs { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 8px; }
+.fattr { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #9aa0a6; }
+.fattr input[type=text] { width: 170px; }
+
+.fsec { background: #26282c; border: 1px solid #34373d; border-radius: 6px; padding: 6px 8px 8px; margin: 8px 0; }
+.fsec h4 { margin: 0 0 6px; color: #e8c37b; font-weight: 600; font-size: 13px; }
+.fsec > summary, .finh > summary { cursor: pointer; color: #e8c37b; font-weight: 600; padding: 2px 0; }
+.finh { margin-top: 8px; border-top: 1px dashed #3a3d44; padding-top: 4px; }
+.finh > summary { color: #9fd1ff; font-weight: 500; }
+
+.frow { display: grid; grid-template-columns: minmax(120px, 36%) 1fr 22px; gap: 6px; align-items: start; padding: 3px 0; border-bottom: 1px solid #2c2f34; }
+.frow:last-child { border-bottom: none; }
+.frow.set .fname { color: #f0f0f0; }
+.frow .fname { color: #b9bec6; }
+.frow.bad .fname { color: #ff7b72; }
+.flab { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; padding-top: 4px; min-width: 0; }
+.ftag { font-size: 10.5px; color: #7d8590; background: none; }
+.fhelp { display: inline-flex; width: 15px; height: 15px; border-radius: 50%; background: #3a3d44; color: #e8c37b; font-size: 10px; align-items: center; justify-content: center; cursor: help; }
+.fwid { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fwid input[type=text], .fwid select, .fwid textarea, .fadd input, .fadd select { background: #1b1c1f; color: #ddd; border: 1px solid #45484f; border-radius: 4px; padding: 3px 6px; font: inherit; width: 100%; }
+.fwid textarea, .fraw { resize: vertical; font-family: Consolas, monospace; font-size: 12px; }
+.fwid input::placeholder, .fwid textarea::placeholder { color: #6f7680; font-style: italic; }
+.fnum { max-width: 140px; }
+.small3 { max-width: 80px !important; }
+.badval { border-color: #ff7b72 !important; background: #3a2222 !important; }
+.fline { display: flex; gap: 4px; align-items: center; }
+.fline input[type=color] { width: 36px; height: 26px; padding: 0; border: 1px solid #45484f; background: none; flex: none; }
+.fsrc { color: #79c0ff; font-size: 11px; }
+.fdel { padding: 0 6px; color: #aaa; margin-top: 3px; }
+.fdel:hover { color: #ff7b72; }
+.fthumb { width: 48px; height: 48px; flex: none; border-radius: 4px; background: #1b1c1f repeating-conic-gradient(#25272b 0 25%, #1b1c1f 0 50%) 0 0/10px 10px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #666; overflow: hidden; }
+.fthumb img { max-width: 48px; max-height: 48px; image-rendering: pixelated; }
+
+.fobj { border-left: 2px solid #3a3d44; padding-left: 8px; display: flex; flex-direction: column; gap: 2px; }
+.fobjhead { display: flex; gap: 6px; align-items: center; }
+.fobjhead select { width: auto !important; max-width: 260px; }
+.fsum { color: #8a9099; }
+.flist { display: flex; flex-direction: column; gap: 4px; }
+.fitem { display: flex; gap: 4px; align-items: flex-start; }
+.fitem > details, .fitem > .fitemval { flex: 1; min-width: 0; }
+.fitemobj { background: #222428; border: 1px solid #34373d; border-radius: 4px; padding: 2px 6px; }
+.fitemobj > summary { cursor: pointer; color: #cfe3ff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fitools { display: flex; gap: 2px; flex: none; }
+.fitools .mini, .mini { padding: 0 5px; font-size: 11px; }
+.fparent { background: #22262d; border: 1px dashed #3d4654; border-radius: 4px; padding: 4px 6px; display: flex; flex-direction: column; gap: 2px; }
+.fpitem { color: #9fb3c8; padding-left: 8px; }
+.fparent button { align-self: flex-start; margin-top: 2px; }
+.fadd { display: flex; gap: 4px; align-items: center; margin-top: 2px; }
+.fadd button { flex: none; }
+.faddfield input { border-style: dashed !important; }
+.fetable { display: flex; flex-direction: column; gap: 2px; }
+.ferow { display: grid; grid-template-columns: 1fr 120px auto; gap: 6px; align-items: center; }
+.ferow.inh .fename { color: #8a9099; }
+.fename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dim { color: #6f7680; }
+
+/* the numbers worked out under a friendly section */
+.fcalc { margin-top: 6px; background: #1d2a22; border: 1px solid #2f4a38; border-radius: 4px; padding: 6px 8px; font-size: 12px; line-height: 1.5; }
+.fcalc b { color: #7ee2a8; }
+.fcalc .why { color: #8a9099; }
+.fcalc .cmp { color: #e8c37b; }
+.fex { flex-basis: 100%; color: #9aa3ad; font-size: 11px; line-height: 1.3; }
+
+/* lists and objects take the whole width under their name (not squeezed beside a label column) */
+.frow:has(> .fwid > .flist), .frow:has(> .fwid > .fobj), .frow:has(> .fwid > .fetable), .frow:has(> .fwid > .fparent),
+.fitemobj .frow, .fobj .frow { grid-template-columns: minmax(0, 1fr) 22px; }
+.frow:has(> .fwid > .flist) > .fwid, .frow:has(> .fwid > .fobj) > .fwid, .frow:has(> .fwid > .fetable) > .fwid, .frow:has(> .fwid > .fparent) > .fwid,
+.fitemobj .frow > .fwid, .fobj .frow > .fwid { grid-column: 1 / -1; grid-row: 2; }
+.fitemobj .frow > .flab, .fobj .frow > .flab { padding-top: 2px; }
+.fitemobj { padding: 2px 8px 6px; }
+.fobj { padding-left: 6px; }
+/* draggable edges between panels (like Blender): drag to resize, double-click for the default width */
+.splitter { position: absolute; top: 0; bottom: 0; width: 7px; cursor: col-resize; z-index: 20; background: transparent; }
+.splitter:hover, .splitter.drag { background: rgba(232, 195, 123, 0.35); }
+#ovSplit { top: var(--ovbar-h, 34px); right: calc(var(--side-w, 440px) - 3px); }
+#formSplit { left: calc(var(--form-left, 52%) - 3px); display: none; }
+#editorWrap.mode-both #formSplit { display: block; }
