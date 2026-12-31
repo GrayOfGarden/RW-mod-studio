@@ -28,3 +28,31 @@ button.active, .mini.active { background: #4a5f84; border-color: #6b86b8; color:
 .baltable tr.bsep td { background: #1b1c1f; color: #8a9099; cursor: default; padding: 4px 8px; }
 .baltable td.bname b { color: #eee; font-weight: 600; }
 
+/* ---- Research ---- */
+#ws-research { display: flex; flex-direction: column; }
+#ws-research.hidden { display: none; }
+.resbar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #26282c; border-bottom: 1px solid #111; }
+.resbar select { width: auto; }
+.resbar input { width: 180px; }
+.resmain { flex: 1; display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
+.resscroll { position: relative; overflow: auto; background: #17181b; }
+#resSvg { position: absolute; left: 0; top: 0; pointer-events: none; }
+#resSvg path { fill: none; stroke: #5d6470; stroke-width: 2; }
+#resSvg path.hid { stroke-dasharray: 4 4; stroke: #4a5059; }
+#resSvg path.hl { stroke: #e8c37b; stroke-width: 3; }
+.resnodes { position: relative; }
+.rnode { position: absolute; width: 140px; height: 50px; background: #2a2c30; border: 2px solid #777; border-radius: 5px; padding: 3px 6px; cursor: pointer; user-select: none; overflow: hidden; }
+.rnode .rl { color: #e8e8e8; font-size: 12px; line-height: 1.2; max-height: 29px; overflow: hidden; }
+.rnode .rc { font-size: 10.5px; }
+.rnode.mine { background: #3a3220; box-shadow: 0 0 0 1px #e8c37b inset; cursor: grab; }
+.rnode.mod { border-style: dashed; }
+.rnode.sel { box-shadow: 0 0 0 2px #fff; }
+.rnode.found { background: #24425e; }
+.rnode.overlap { outline: 2px solid #ff7b72; }
+.resside { background: #232428; border-left: 1px solid #111; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.resside h3 { margin: 0; color: #e8c37b; font-weight: 500; }
+.resside h4 { margin: 6px 0 2px; color: #9fd1ff; font-weight: 600; font-size: 12px; }
+.resside p { margin: 4px 0; line-height: 1.4; }
+.rrow { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; }
+.resside button { align-self: flex-start; }
+
