@@ -1,0 +1,102 @@
+/* THE MAKER, the sentence maker, and the dice next to fields. */
+.mkback { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 60; display: flex; align-items: center; justify-content: center; outline: none; }
+/* the makers fill the whole window while they are used */
+.mkwin { box-sizing: border-box; width: 100vw; height: 100vh; background: #26282c; border: 0; border-radius: 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+.mkwin select, .mkwin input[type=text], .mkwin input[type=number] { width: auto; }
+.mkhead, .mktop, .mkfoot, .mkbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mkhead b { font-size: 15px; }
+.mktop { background: #1f2124; border-radius: 4px; padding: 6px 8px; }
+.mkopts { gap: 6px 14px; }
+.mkbody { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 4px; }
+.mkmid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); gap: 12px; }
+.mkleft { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.mkshow { min-width: 0; min-height: 0; overflow: auto; background: #1f2124; border-radius: 5px; padding: 8px; }
+.mkshow canvas, .mkshow img { max-width: 100%; }
+.mkshow .mkhero { flex-wrap: wrap; justify-content: center; }
+.mkmid .mkedit { margin-left: 8px; }
+.mkline { display: grid; grid-template-columns: 130px 1fr auto; gap: 10px; align-items: start; padding: 5px 8px; border-radius: 4px; background: #2b2d32; }
+.mkline.locked { background: #2f2a1d; box-shadow: inset 3px 0 0 #b8923e; }
+.mklab { color: #9aa3b0; padding-top: 2px; }
+.mkval { min-width: 0; overflow-wrap: anywhere; line-height: 1.45; }
+.mkbtns { display: flex; gap: 3px; }
+.mkedit { margin: 0 8px 4px 148px; padding: 8px; background: #1f2124; border-radius: 4px; }
+.mkedit textarea, .sentedit textarea { width: 100%; box-sizing: border-box; background: #17181b; color: #ddd; border: 1px solid #3a3d44; border-radius: 3px; font: 12px/1.45 Consolas, monospace; resize: vertical; }
+.mkedit textarea { font-family: inherit; }
+.mkchips { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.mkfound { display: flex; margin-top: 6px; max-height: 170px; overflow: auto; }
+.mkfound .bchip { cursor: pointer; }
+.mkgene { display: inline-flex; align-items: center; gap: 4px; }
+.mkgene.dim { opacity: .45; }
+.mkico { width: 18px; height: 18px; object-fit: contain; }
+.mksw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #0008; display: inline-block; }
+.mkgood { color: #8fd18f; font-weight: 600; } .mkbad { color: #ff9b8a; font-weight: 600; }
+.mknew { padding: 1px 0; }
+.mkhero { display: flex; align-items: center; gap: 6px; padding: 4px 8px 8px; }
+.mkface { background: radial-gradient(circle at 50% 45%, #5b6257, #3a3f3a); border-radius: 5px; }
+.mkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.mkcard { background: #2b2d32; border: 1px solid #3a3d44; border-radius: 5px; padding: 8px; cursor: pointer; }
+.mkcard:hover { border-color: #e8c37b; }
+.mkcard b { display: block; margin-top: 4px; }
+.mkcard .mkface { float: left; margin: 0 8px 0 0; }
+.mkcard > div::after { content: ''; display: block; clear: both; }
+.mkfam .mkcard { min-height: 110px; }
+.mkpoints { background: #1f2124; border-radius: 4px; padding: 4px 10px; }
+.mkpoints.ok { box-shadow: inset 3px 0 0 #6cb86c; } .mkpoints.toogood { box-shadow: inset 3px 0 0 #e0b04c; } .mkpoints.toobad { box-shadow: inset 3px 0 0 #6c97d0; }
+.mkbar button { padding: 6px 12px; }
+.mkmake { font-weight: 700; }
+.mknote { min-height: 16px; color: #e8c37b; }
+.mkstories { display: grid; gap: 6px; } .mkstory { background: #26282c; border-radius: 4px; padding: 6px 8px; }
+.mkmenu .bmitems { min-width: 380px; }
+.sentwin { width: min(860px, 94vw); height: auto; max-height: 92vh; overflow: auto; border: 1px solid #4a4e57; border-radius: 6px; }
+.sentlist { display: grid; gap: 5px; }
+.sentcard { background: #2b2d32; border: 1px solid #3a3d44; border-radius: 4px; padding: 7px 10px; cursor: pointer; line-height: 1.45; }
+.sentcard:hover { border-color: #e8c37b; }
+.sentedit { display: grid; gap: 6px; }
+/* the odds table and the links of a pool */
+.odds { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+.odds td { padding: 2px 6px; border-bottom: 1px solid #2f3137; }
+.odds .bar { height: 9px; background: #6b86b8; border-radius: 2px; min-width: 1px; }
+.odds tr.never td { color: #ff9b8a; }
+.pllinks { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 0 0 4px 22px; }
+.fdice { padding: 0 4px !important; min-width: 0; opacity: .55; line-height: 18px; } .fdice:hover { opacity: 1; }
+/* the dice gets its own narrow column in a field row */
+.frow:has(> .fdice) { grid-template-columns: minmax(120px, 36%) 1fr 24px 22px; }
+.fitemobj .frow:has(> .fdice), .fobj .frow:has(> .fdice) { grid-template-columns: minmax(0, 1fr) 24px 22px; }
+.fdice { width: 22px; }
+.frow:has(> .fdice) > .flab { grid-column: 1; grid-row: 1; }
+.frow:has(> .fdice) > .fwid { grid-column: 2; grid-row: 1; }
+.frow:has(> .fdice) > .fdice { grid-column: 3; grid-row: 1; }
+.frow:has(> .fdice) > .fdel { grid-column: 4; grid-row: 1; }
+.fitemobj .frow:has(> .fdice) > .fwid, .fobj .frow:has(> .fdice) > .fwid { grid-column: 1 / -1; grid-row: 2; }
+.fitemobj .frow:has(> .fdice) > .fdice, .fobj .frow:has(> .fdice) > .fdice { grid-column: 2; }
+.fitemobj .frow:has(> .fdice) > .fdel, .fobj .frow:has(> .fdice) > .fdel { grid-column: 3; }
+.mkbtns [data-key^="mk#lock"]:not(.active) { opacity: .45; }
+.lldescs { display: flex; }
+/* the creature maker */
+.cregrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 12px; }
+.mkshow .crefacts, .mkshow .facfacts { width: auto; }
+.crefacts { width: 290px; background: rgba(0,0,0,.55); color: #eee; border-radius: 5px; padding: 8px 10px; display: grid; gap: 4px; align-content: start; }
+
+/* the faction maker */
+.facsign { border-radius: 6px; align-self: center; }
+.facfacts { flex: 1; color: #ddd; display: grid; gap: 5px; align-content: start; }
+.factable { border-collapse: collapse; font-size: 12px; }
+.factable td { padding: 1px 12px 1px 0; }
+
+.setfig { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.setfig .sprcv { background: rgba(255,255,255,0.05); border-radius: 6px; }
+.mixbar { background: #2b2d33; padding: 7px 9px; border-radius: 4px; margin-bottom: 6px; } .mixbar .small { margin-top: 5px; } .mixways { margin: 4px 0 8px; align-items: center; gap: 6px; }
+.ruinhead { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 6px; } .ruinhead > div { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; } .ruinplan { max-width: 100%; border-radius: 4px; } .mkcard .ruinplan { display: block; margin: 0 auto 4px; }
+/* the strange biome */
+.biohead { margin-bottom: 6px; } .bioview { display: block; width: 100%; max-width: 900px; height: auto; border-radius: 4px; margin-bottom: 4px; } .mkcard .bioview { max-width: 220px; margin: 0 auto 4px; } .bioplants { display: flex; flex-wrap: wrap; gap: 4px 14px; } .bioplants > div { display: flex; align-items: center; gap: 4px; }
+
+/* Invent a mod with me */
+.invrow { display: flex; gap: 12px; flex: 1; min-height: 0; } .invside { width: 200px; flex: none; display: flex; flex-direction: column; gap: 3px; overflow: auto; } .invmain { flex: 1; min-width: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; position: relative; padding-right: 4px; }
+.invstep { text-align: left; white-space: normal; background: #2b2d32; border: 1px solid transparent; opacity: .75; } .invstep.now { border-color: #e8c37b; opacity: 1; } .invstep.done { opacity: 1; } .invstep.done > span { color: #8fd18f; } .invstep.skip { opacity: .4; text-decoration: line-through; }
+.invpip { display: flex; gap: 10px; align-items: flex-start; background: #1f2124; border-radius: 6px; padding: 10px 12px; } .invpip .pipface { width: auto; padding: 0 9px; flex: none; } .invpip .small { margin-top: 5px; line-height: 1.45; }
+.invthemes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .invthemes .mkcard { text-align: center; padding: 14px 8px; } .invicons { font-size: 24px; letter-spacing: 6px; margin-bottom: 4px; }
+.invcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .invcards .mkcard { min-height: 130px; } .invcards .mkcard.sel { border-color: #e8c37b; box-shadow: 0 0 0 1px #e8c37b; background: #33353b; } .invnote { color: #e8c37b; margin-top: 4px; }
+.invtale { background: #1f2124; border-radius: 6px; padding: 10px 14px; line-height: 1.75; } .invbusy { position: sticky; bottom: 0; background: #b8923e; color: #1b1b1b; padding: 5px 10px; border-radius: 4px; align-self: center; font-weight: 600; }
+.invmain > button.mini { align-self: flex-start; } .invmain input[type=text], .invmain .whrow > input:not([type]) { max-width: none; } .invmain [data-key="inv#own"] { width: 340px !important; max-width: none; }
+
+.scutable { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .scutable > span { display: grid; justify-items: center; padding: 2px 8px; border: 1px solid #3a3d44; border-radius: 4px; } .scutable .bad b { color: #e07a6a; } .scuseven { flex-wrap: wrap; } .sprcount b { min-width: 14px; text-align: center; }
