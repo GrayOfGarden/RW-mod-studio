@@ -69,6 +69,7 @@
 .bmsearch { width: 100%; margin-bottom: 4px; }
 .bcapmenu { width: 460px; max-height: 560px; display: flex; flex-direction: column; }
 .bcaplist { overflow-y: auto; min-height: 0; flex: 1; }
+.bringbox > select, .bringbox > input { width: 100%; box-sizing: border-box; margin-bottom: 6px; } .bringrows { max-height: 45vh; overflow: auto; margin-bottom: 6px; }
 .bpgroup.sub { color: #9fd1ff; font-weight: 500; }
 .ballparts { border-top: 1px solid #3a3d44; margin-top: 6px; padding-top: 8px; }
 .bpart { flex-direction: column; gap: 1px; }
