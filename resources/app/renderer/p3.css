@@ -56,3 +56,17 @@ button.active, .mini.active { background: #4a5f84; border-color: #6b86b8; color:
 .rrow { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; }
 .resside button { align-self: flex-start; }
 
+/* ---- Preview ---- */
+#ws-preview { display: flex; flex-direction: column; }
+#ws-preview.hidden { display: none; }
+.pvbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; background: #26282c; border-bottom: 1px solid #111; }
+.pvbar select { width: auto; max-width: 260px; }
+.pvbar label { display: flex; align-items: center; gap: 4px; }
+.pvbar input[type=color] { width: 30px; height: 22px; padding: 0; border: 1px solid #45484f; background: none; }
+.pvrot { display: flex; gap: 2px; }
+.pvmain { flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+#pvCanvas { border: 1px solid #333; box-shadow: 0 2px 12px #0008; }
+.pvinfo { line-height: 1.6; max-width: 900px; }
+.pvinfo b { color: #e8e8e8; }
+.pvinfo code { background: #1b1c1f; padding: 0 3px; border-radius: 3px; color: #f0c674; }
+
