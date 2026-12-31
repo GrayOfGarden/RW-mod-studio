@@ -82,3 +82,65 @@ const ConditionsUI = {
     card.appendChild(el('div', 'small dim', t('cd.help')));
   },
 };
+
+// HEADLESS: a hidden hediff that hides the head (an invisible locked marker on its own layer) and turns head hits elsewhere.
+window.BUILD_TEMPLATES.push(
+  { id: 'headless', cat: 'health', icon: '🎃', t: ['Headless (hidden hediff: no head drawn, no head hits)', 'Sin cabeza (hediff oculto: no se dibuja la cabeza, no se golpea)'],
+    d: ['A hidden hediff: the head, hair, beard and eyes are not drawn and no hit can land on the head (the pawn lives normally; when it dies it is a normal body).', 'Un hediff oculto: la cabeza, el pelo, la barba y los ojos no se dibujan y ningún golpe puede caer en la cabeza (el personaje vive normal; al morir es un cuerpo normal).'],
+    label: ['headless', 'sin cabeza'], file: 'Headless', xml: [`  <HediffDef>
+    <defName>{P}_{N}</defName>
+    <label>{L}</label>
+    <description>{D}</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+      </li>
+    </stages>
+    <comps>
+      <li Class="{NS}.HediffCompProperties_Headless">
+        <marker>{P}_{N}Marker</marker>
+      </li>
+    </comps>
+  </HediffDef>`, `  <ApparelLayerDef>
+    <defName>{P}_{N}Layer</defName>
+    <label>hidden</label>
+    <drawOrder>5</drawOrder>
+  </ApparelLayerDef>`, `  <ThingDef ParentName="ApparelBase">
+    <defName>{P}_{N}Marker</defName>
+    <label>{L}</label>
+    <description>Not real clothing: it keeps the head hidden while the hediff lasts.</description>
+    <graphicData>
+      <texPath>Things/Pawn/Humanlike/Apparel/ShirtBasic/ShirtBasic</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <tradeability>None</tradeability>
+    <smeltable>false</smeltable>
+    <useHitPoints>false</useHitPoints>
+    <statBases>
+      <MarketValue>0</MarketValue>
+      <Mass>0</Mass>
+      <DeteriorationRate>0</DeteriorationRate>
+      <Flammability>0</Flammability>
+    </statBases>
+    <apparel>
+      <bodyPartGroups>
+        <li>Torso</li>
+      </bodyPartGroups>
+      <layers>
+        <li>{P}_{N}Layer</li>
+      </layers>
+      <renderSkipFlags>
+        <li>Head</li>
+        <li>Hair</li>
+        <li>Beard</li>
+        <li>Eyes</li>
+      </renderSkipFlags>
+      <careIfWornByCorpse>false</careIfWornByCorpse>
+      <careIfDamaged>false</careIfDamaged>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+    </apparel>
+  </ThingDef>`] },
+);
