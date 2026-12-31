@@ -49,6 +49,26 @@ window.BUILD_TEMPLATES.push(
       <need>{P}_{N}</need>
     </thinkRoot>
   </ThinkTreeDef>`] },
+  { id: 'behavior', cat: 'health', icon: '🧭', t: ['Behavior (when… they go and do…)', 'Comportamiento (cuando… van y hacen…)'],
+    d: ['Something people or animals do by themselves: when a condition is true (a time, a need, a hediff, hurt...) they do an action (go outdoors, use a building, eat, attack, flee...).', 'Algo que la gente o los animales hacen solos: cuando se cumple una condición (una hora, una necesidad, un hediff, herido...) hacen una acción (salir fuera, usar un edificio, comer, atacar, huir...).'],
+    label: ['stargazing', 'mirar las estrellas'], file: 'Behaviors', xml: [`  <ThinkTreeDef>
+    <defName>{P}_{N}</defName>
+    <insertTag>Humanlike_PreMain</insertTag>
+    <insertPriority>90</insertPriority>
+    <thinkRoot Class="{NS}.JobGiver_StudioBehavior">
+      <when>Hours</when>
+      <hours>21~23</hours>
+      <what>GoOutdoors</what>
+      <goJob>{P}_{N}Go</goJob>
+      <stayTicks>1200</stayTicks>
+    </thinkRoot>
+  </ThinkTreeDef>`, `  <JobDef>
+    <defName>{P}_{N}Go</defName>
+    <driverClass>{NS}.JobDriver_StudioGo</driverClass>
+    <reportString>{L}.</reportString>
+  </JobDef>`] },
+);
+
 const NeedsUI = {
   // the def's element and a value / list inside it
   el() { return BodyNodes.defElement(); },
@@ -108,6 +128,47 @@ const NeedsUI = {
     });
     way(t('nd.w.sleep'), (b) => row(t('nd.perHourSleep'), num(P + 'risePerHourAsleep', NeedsUI.val(x, 'risePerHourAsleep'), 'nd#asleep'), b));
     card.appendChild(el('div', 'small dim', t('nd.help')));
+  },
+
+  behaviorCard(card, d) {
+    const e = NeedsUI.el();
+    const root = e && [...e.children].find(c => c.tagName === 'thinkRoot');
+    if (!root || !/JobGiver_StudioBehavior$/.test(root.getAttribute('Class') || '')) { card.appendChild(el('div', 'small dim', t('bh.notStudio'))); return; }
+    const R = 'thinkRoot/';
+    const set = (path, v) => Builder.edit([v === '' || v == null ? { op: 'remove', path } : { op: 'set', path, value: String(v) }]);
+    const row = (label, w) => { const r = el('div', 'sefield'); r.append(el('span', 'small selab', label), w); card.appendChild(r); return r; };
+    const sel = (opts, cur, key, onCh, pre) => { const s = el('select'); s.dataset.key = key; for (const o of opts) s.appendChild(opt(o, t(pre + o))); s.value = cur; s.onchange = () => onCh(s.value); return s; };
+    const who = NeedsUI.val(e, 'insertTag') === 'Animal_PreMain' ? 'animals' : 'people';
+    row(t('bh.who'), sel(['people', 'animals'], who, 'bh#who', (v) => set('insertTag', v === 'animals' ? 'Animal_PreMain' : 'Humanlike_PreMain'), 'bh.who.'));
+    const when = NeedsUI.val(root, 'when') || 'Always';
+    row(t('bh.when'), sel(['Always', 'NeedBelow', 'HasHediff', 'Hours', 'Night', 'Hurt', 'Conditions'], when, 'bh#when', (v) => set(R + 'when', v), 'bh.when.'));
+    if (when === 'Conditions') {
+      const any = sel(['false', 'true'], NeedsUI.val(root, 'any') === 'true' ? 'true' : 'false', 'bh#any', (v) => set(R + 'any', v === 'true' ? 'true' : ''), 'bh.any.');
+      row(t('wh.allAny'), any);
+      WhenUI.editor(card, [...root.children].find(c => c.tagName === 'conditions'), R + 'conditions', 'bh');
+    }
+    const txt = (path, cur, key, ph) => { const i = el('input'); i.type = 'text'; i.value = cur ?? ''; i.placeholder = ph || ''; i.dataset.key = key; i.onchange = () => set(path, i.value.trim()); return i; };
+    if (when === 'Always') row(t('bh.chance'), txt(R + 'chance', NeedsUI.val(root, 'chance'), 'bh#chance', '0.1'));
+    if (when === 'NeedBelow') { const w = StudioEventsUI.defInput('NeedDef', NeedsUI.val(root, 'need'), (v) => set(R + 'need', v)); w.dataset.key = 'bh#need'; row(t('bh.need'), w); row(t('bh.below'), txt(R + 'below', NeedsUI.val(root, 'below'), 'bh#below', '0.3')); }
+    if (when === 'HasHediff') { const w = StudioEventsUI.defInput('HediffDef', NeedsUI.val(root, 'hediff'), (v) => set(R + 'hediff', v)); w.dataset.key = 'bh#hediff'; row(t('bh.hediff'), w); }
+    if (when === 'Hours') row(t('bh.hours'), txt(R + 'hours', NeedsUI.val(root, 'hours'), 'bh#hours', '21~23'));
+    const what = NeedsUI.val(root, 'what') || 'Wander';
+    row(t('bh.what'), sel(['GoOutdoors', 'GoIndoors', 'GoToBuilding', 'EatItem', 'AttackNearestEnemy', 'FleeFromEnemies', 'Wander', 'StayStill', 'Sleep', 'SitOnChair', 'GoToPawn', 'TalkTo', 'GoToWater', 'GoToDark', 'GoHome', 'StartMentalState', 'PickUpItem', 'LeaveMap'], what, 'bh#what', (v) => set(R + 'what', v), 'bh.what.'));
+    // the new actions' own settings
+    if (what === 'GoToPawn' || what === 'TalkTo') {
+      row(t('bh.whoTo'), sel(['Colonist', 'Friend', 'Lover', 'Family', 'Animal', 'Anyone'], NeedsUI.val(root, 'who') || 'Colonist', 'bh#whoTo', (v) => set(R + 'who', v), 'bh.whoTo.'));
+      if ((NeedsUI.val(root, 'who') || 'Colonist') === 'Friend') row(t('bh.friendOpinion'), txt(R + 'friendOpinion', NeedsUI.val(root, 'friendOpinion'), 'bh#friendOpinion', '20'));
+    }
+    if (what === 'StartMentalState') { const w = StudioEventsUI.defInput('MentalStateDef', NeedsUI.val(root, 'mentalState'), (v) => set(R + 'mentalState', v)); w.dataset.key = 'bh#mental'; row(t('bh.mental'), w); }
+    if (what === 'GoToWater') { const w = StudioEventsUI.defInput('TerrainDef', NeedsUI.val(root, 'terrain'), (v) => set(R + 'terrain', v)); w.dataset.key = 'bh#terrain'; row(t('bh.terrain'), w); }
+    if (what === 'PickUpItem' || what === 'SitOnChair') { const w = StudioEventsUI.defInput('ThingDef', NeedsUI.val(root, 'thing'), (v) => set(R + 'thing', v)); w.dataset.key = 'bh#thing2'; row(t(what === 'SitOnChair' ? 'bh.chair' : 'bh.thing'), w); }
+    if (what === 'PickUpItem') row(t('bh.count'), txt(R + 'count', NeedsUI.val(root, 'count'), 'bh#count', '1'));
+    if (['SitOnChair', 'GoToPawn', 'TalkTo', 'GoToWater', 'GoToDark', 'GoHome', 'PickUpItem'].includes(what)) row(t('bh.radius'), txt(R + 'radius', NeedsUI.val(root, 'radius'), 'bh#radius', '40'));
+    if (what === 'GoToBuilding' || what === 'EatItem') { const w = StudioEventsUI.defInput('ThingDef', NeedsUI.val(root, 'thing'), (v) => set(R + 'thing', v)); w.dataset.key = 'bh#thing'; row(t('bh.thing'), w); }
+    const it = el('input'); it.type = 'checkbox'; it.checked = NeedsUI.val(root, 'interrupt') === 'true'; it.dataset.key = 'bh#interrupt'; it.onchange = () => set(R + 'interrupt', it.checked ? 'true' : '');
+    row(t('bh.interrupt'), it);
+    if (['GoOutdoors', 'GoIndoors', 'GoToBuilding', 'StayStill', 'SitOnChair', 'GoToPawn', 'TalkTo', 'GoToWater', 'GoToDark', 'GoHome'].includes(what)) row(t('bh.stay'), txt(R + 'stayTicks', NeedsUI.val(root, 'stayTicks'), 'bh#stay', '600'));
+    card.appendChild(el('div', 'small dim', t('bh.help')));
   },
 
   // "Gives a need": genes (enablesNeeds), traits (each level), hediffs (each stage)
