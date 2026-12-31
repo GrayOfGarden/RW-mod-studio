@@ -73,6 +73,30 @@
 .ballparts { border-top: 1px solid #3a3d44; margin-top: 6px; padding-top: 8px; }
 .bpart { flex-direction: column; gap: 1px; }
 
+/* Draws on the body (render nodes) */
+.bnopts { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.bnopts select { width: auto; }
+.bnopts input[type=color] { width: 30px; height: 22px; padding: 0; border: none; background: none; }
+.bnpreview { min-height: 140px; }
+.bnpreview canvas { display: block; max-width: 100%; border-radius: 4px; }
+.bnlist { margin: 4px 0; }
+.bnitem { padding: 3px 6px; border-radius: 3px; cursor: pointer; }
+.bnitem:hover { background: #2c2f35; }
+.bnitem.sel { background: #3a3424; outline: 1px solid #e8c37b55; }
+.bnname { font-weight: 600; }
+.bnedit { border-top: 1px solid #34373d; margin-top: 6px; padding-top: 4px; }
+.bnrow { display: flex; gap: 6px; align-items: center; margin: 3px 0; flex-wrap: wrap; }
+.bnrow.wide { display: block; }
+.bnlab { min-width: 90px; font-size: 12px; color: #aab; }
+.bnpic { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; flex: 1; }
+.bnpic input[type=text] { flex: 1; min-width: 160px; }
+.bnsides { border-collapse: collapse; font-size: 12px; margin-top: 2px; }
+.bnsides th { font-weight: normal; color: #99a; padding: 0 3px; }
+.bnsides td { padding: 1px 3px; }
+.bnsides input[type=number] { width: 58px; }
+.bnsides tr.own td:first-child { color: #e8c37b; }
+.bnmore { margin: 4px 0; }
+
 /* Studio Events: rules "when ... do ..." */
 .serule { border: 1px solid #3a3d44; border-left: 3px solid #b98a3a; border-radius: 4px; padding: 4px 6px; margin: 6px 0; background: #1e2024; }
 .sehead { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
