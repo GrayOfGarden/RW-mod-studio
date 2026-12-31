@@ -370,3 +370,44 @@ namespace __NS__
         }
     }
 
+    // ---- Y1: a biome's own map shape and a Studio landmark, on a small map made for the test ----
+    public class StudioBiomeGenTest : GameComponent
+    {
+        public StudioBiomeGenTest(Game g) { }
+        int at = -1;
+        public override void FinalizeInit() { base.FinalizeInit(); at = SelfTest.On && DefDatabase<BiomeDef>.AllDefsListForReading.Any(b => b.HasModExtension<ModExtension_StudioBiomeGen>()) ? Find.TickManager.TicksGame + 6800 : -1; }
+        public override void GameComponentTick()
+        {
+            if (at < 0 || Find.TickManager.TicksGame < at) return;
+            at = -1;
+            try { Run(); } catch (Exception e) { Log.Error("[Studio Events] self test: biome generation failed: " + e); }
+        }
+        void Run()
+        {
+            var biome = DefDatabase<BiomeDef>.AllDefsListForReading.First(b => b.HasModExtension<ModExtension_StudioBiomeGen>());
+            var lm = DefDatabase<TileMutatorDef>.AllDefsListForReading.FirstOrDefault(m => m.HasModExtension<ModExtension_StudioLandmark>());
+            var home = Find.AnyPlayerHomeMap; if (home == null) return;
+            if (!TileFinder.TryFindPassableTileWithTraversalDistance(home.Tile, 2, 10, out PlanetTile t, x => !Find.WorldObjects.AnyWorldObjectAt(x))) { VT.Log("biome generation: no free tile near home"); return; }
+            var tile = Find.WorldGrid[t];
+            var oldBiome = tile.PrimaryBiome; var oldMut = tile.mutatorsNullable;
+            tile.PrimaryBiome = biome;
+            tile.mutatorsNullable = lm != null ? new List<TileMutatorDef> { lm } : null;
+            int shapes = GenStep_StudioBiomeShape.runs, marks = TileMutatorWorker_Studio.runs;
+            Map map = null;
+            try
+            {
+                map = GetOrGenerateMapUtility.GetOrGenerateMap(t, new IntVec3(120, 1, 120), WorldObjectDefOf.Ambush);
+                var terr = map.AllCells.GroupBy(c => c.GetTerrain(map).defName).OrderByDescending(g => g.Count()).Take(7).Select(g => g.Key + " " + (g.Count() * 100 / map.cellIndices.NumGridCells) + "%");
+                int rock = map.AllCells.Count(c => c.GetEdifice(map)?.def.building?.isNaturalRock == true);
+                var x = biome.GetModExtension<ModExtension_StudioBiomeGen>();
+                VT.Log("biome generation: a 120x120 map of " + biome.defName + (lm != null ? " with the landmark " + lm.defName : "") + ": shape step ran " + (GenStep_StudioBiomeShape.runs - shapes) + ", landmark ran " + (TileMutatorWorker_Studio.runs - marks)
+                    + "; mountains x" + x.mountains + ", shape " + x.shape + "; rock walls " + (rock * 100 / map.cellIndices.NumGridCells) + "% of the map; ground: " + string.Join(", ", terr) + "; plants " + map.listerThings.ThingsInGroup(ThingRequestGroup.Plant).Count);
+            }
+            finally
+            {
+                if (map != null) { var parent = map.Parent; Current.Game.DeinitAndRemoveMap(map, false); if (parent != null && !parent.Destroyed) parent.Destroy(); }
+                tile.PrimaryBiome = oldBiome; tile.mutatorsNullable = oldMut;
+            }
+        }
+    }
+}
