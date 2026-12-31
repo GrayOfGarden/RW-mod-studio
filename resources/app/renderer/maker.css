@@ -72,6 +72,13 @@
 .fitemobj .frow:has(> .fdice) > .fdel, .fobj .frow:has(> .fdice) > .fdel { grid-column: 3; }
 .mkbtns [data-key^="mk#lock"]:not(.active) { opacity: .45; }
 .lldescs { display: flex; }
+/* animals that evolve (lifeui.js) */
+.evstage { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; }
+.evside { width: 210px; }
+.evside .sprcv { border-radius: 6px; }
+.evtable { border-collapse: collapse; margin: 6px 0; }
+.evtable td, .evtable th { padding: 2px 10px 2px 0; text-align: left; }
+
 /* the creature maker */
 .cregrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 12px; }
 .mkshow .crefacts, .mkshow .facfacts { width: auto; }
