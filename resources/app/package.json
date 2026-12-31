@@ -1,0 +1,8 @@
+{
+    "name":  "rw-mod-studio",
+    "productName":  "RW-mod studio",
+    "version":  "1.4.0",
+    "description":  "A program to make RimWorld mods: XML editor with autocomplete and checks, made from your own game.",
+    "main":  "main.js",
+    "license":  "MIT"
+}

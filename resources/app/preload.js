@@ -1,0 +1,68 @@
+// The only doors the window has to the computer (safe, named functions).
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+
+// Which click (or key, or change of a field) the next writes come from: writes of the same click are undone together.
+let action = 1;
+for (const ev of ['pointerdown', 'keydown', 'change', 'drop']) window.addEventListener(ev, () => { action++; }, true);
+window.addEventListener('click', (e) => { if (!e.isTrusted) action++; }, true);   // a click made by code has no pointerdown
+
+contextBridge.exposeInMainWorld('api', {
+  brain: (method, params) => ipcRenderer.invoke('brain', method, params),
+  onBrainEvent: (fn) => ipcRenderer.on('brain-event', (e, msg) => fn(msg)),
+  onMenu: (fn) => ipcRenderer.on('menu', (e, cmd) => fn(cmd)),
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
+  read: (p) => ipcRenderer.invoke('fs:read', p),
+  readBase64: (p) => ipcRenderer.invoke('fs:readBase64', p),
+  write: (p, text) => ipcRenderer.invoke('fs:write', p, text, action),
+  tree: (dir) => ipcRenderer.invoke('fs:tree', dir),
+  writeBase64: (p, b64) => ipcRenderer.invoke('fs:writeBase64', p, b64, action),
+  mkdir: (p) => ipcRenderer.invoke('fs:mkdir', p),
+  deleteFile: (p) => ipcRenderer.invoke('fs:delete', p, action),
+  copyDir: (src, dest, merge) => ipcRenderer.invoke('fs:copyDir', src, dest, action, !!merge),
+  // undo / redo of every change in the project, backups, search in all files (history.js)
+  onHistory: (fn) => ipcRenderer.on('history', (e, st) => fn(st)),
+  historyOpen: (folder) => ipcRenderer.invoke('history:open', folder),
+  historyBegin: (label) => ipcRenderer.send('history:begin', label, action),
+  historyEnd: () => ipcRenderer.send('history:end'),
+  historyStep: (dir, force) => ipcRenderer.invoke('history:step', dir, force),
+  backupMake: (project, reason) => ipcRenderer.invoke('backup:make', project, reason),
+  backupList: (project) => ipcRenderer.invoke('backup:list', project),
+  backupRestore: (project, id, label, reason) => ipcRenderer.invoke('backup:restore', project, id, label, reason, action),
+  backupFolder: (project) => ipcRenderer.invoke('backup:folder', project),
+  search: (dir, q, opts) => ipcRenderer.invoke('fs:search', dir, q, opts),
+  replace: (dir, q, to, opts, files, label) => ipcRenderer.invoke('fs:replace', dir, q, to, opts, files, label, action),
+  onCloseRequest: (fn) => ipcRenderer.on('close-request', () => fn()),
+  closeHeard: () => ipcRenderer.invoke('close:heard'),
+  closeGo: () => ipcRenderer.invoke('close:go'),
+  pathForFile: (file) => webUtils.getPathForFile(file),
+  isEmptyDir: (p) => ipcRenderer.invoke('fs:isEmptyDir', p),
+  list: (dir, ext) => ipcRenderer.invoke('fs:list', dir, ext),
+  libraryDir: () => ipcRenderer.invoke('app:libraryDir'),
+  projectsDir: () => ipcRenderer.invoke('app:projectsDir'),
+  copyToGame: (src, gamePath) => ipcRenderer.invoke('mod:copyToGame', src, gamePath),
+  refreshCopy: (src, dest) => ipcRenderer.invoke('mod:refreshCopy', src, dest),
+  helperPut: (src, gamePath) => ipcRenderer.invoke('helper:put', src, gamePath),
+  helperClean: (gamePath) => ipcRenderer.invoke('helper:clean', gamePath),
+  gameRunning: () => ipcRenderer.invoke('game:running'),
+  gameStart: (exe, args, cwd) => ipcRenderer.invoke('game:start', exe, args, cwd),
+  gameStop: () => ipcRenderer.invoke('game:stop'),
+  onGameEvent: (fn) => ipcRenderer.on('game-event', (e, msg) => fn(msg)),
+  testSaveDir: () => ipcRenderer.invoke('app:testSaveDir'),
+  openPath: (p) => ipcRenderer.invoke('shell:openPath', p),
+  saveFileDialog: (opts) => ipcRenderer.invoke('dialog:saveFile', opts),
+  openFileDialog: (opts) => ipcRenderer.invoke('dialog:openFile', opts),
+  exists: (p) => ipcRenderer.invoke('fs:exists', p),
+  openFolder: () => ipcRenderer.invoke('dialog:openFolder'),
+  manual: (lang, html) => ipcRenderer.invoke('app:manual', lang, html),
+  showItem: (p) => ipcRenderer.invoke('shell:showItem', p),
+  reload: () => ipcRenderer.invoke('app:reload'),
+  paths: () => ipcRenderer.invoke('app:paths'),
+  rebuildMenu: () => ipcRenderer.send('menu:rebuild'),
+  test: {
+    capture: (file) => ipcRenderer.invoke('test:capture', file),
+    write: (file, text) => ipcRenderer.invoke('test:write', file, text),
+    quit: () => ipcRenderer.invoke('test:quit'),
+    do: (what) => ipcRenderer.invoke('test:do', what),
+  },
+});
