@@ -198,3 +198,58 @@ BodySwitches.any = () => {
   return ['totalBleedFactor', 'painFactor', 'disablesNeeds', 'blocksSleeping', 'blocksMentalBreaks', 'blocksInspirations', 'foodPoisoningChanceFactor', 'fertilityFactor', 'naturalHealingFactor', 'regeneration', 'makeImmuneTo', 'damageFactors', 'preventVacuumBurns'].some(n => names.has(n));
 };
 
+// THE FULL MOON: a world event with a date, and a curse whose rules turn who has it into a beast while it lasts.
+window.BUILD_TEMPLATES.push({ id: 'fullMoon', cat: 'events', icon: '🌕', t: ['Full moon and its werewolves', 'Luna llena y sus hombres lobo'], d: ['The moon is full. Something wakes up in those who carry the curse.', 'La luna está llena. Algo despierta en quienes llevan la maldición.'], label: ['full moon', 'luna llena'], file: 'FullMoon', xml: [`  <GameConditionDef>
+    <defName>{P}_{N}</defName>
+    <conditionClass>{NS}.GameCondition_Studio</conditionClass>
+    <label>{L}</label>
+    <description>{D}</description>
+    <endMessage>The moon goes down.</endMessage>
+    <canBePermanent>false</canBePermanent>
+    <modExtensions>
+      <!-- every 15 days, from 20h, for 10 hours. Who is outdoors when it begins may get the curse -->
+      <li Class="{NS}.ModExtension_StudioCondition">
+        <everyDays>15</everyDays>
+        <fromHour>20</fromHour>
+        <forHours>10</forHours>
+        <saysStart>The full moon rises.</saysStart>
+        <gives>{P}_{N}Curse</gives>
+        <givesChance>0.05</givesChance>
+        <skyGlow>0.3</skyGlow>
+        <skyColor>(0.62, 0.72, 0.95)</skyColor>
+        <skyStrength>0.8</skyStrength>
+      </li>
+    </modExtensions>
+  </GameConditionDef>`, `  <HediffDef>
+    <defName>{P}_{N}Curse</defName>
+    <label>werewolf's curse</label>
+    <description>When the moon is full, a beast comes out. It remembers nothing in the morning.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.7, 0.95)</defaultLabelColor>
+    <isBad>true</isBad>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>1</maxSeverity>
+    <comps>
+      <li Class="{NS}.HediffCompProperties_Events">
+        <rules>
+          <li>
+            <on>EventStarts</on>
+            <condition>{P}_{N}</condition>
+            <actions>
+              <!-- the person waits, safe, and comes back when the moon goes down -->
+              <li Class="{NS}.Action_Transform">
+                <kind>Warg</kind>
+                <keepName>true</keepName>
+                <keepFaction>false</keepFaction>
+                <whileEvent>{P}_{N}</whileEvent>
+                <angry>true</angry>
+                <diesWithIt>true</diesWithIt>
+                <message>{PAWN} turns into a beast!</message>
+                <backMessage>{PAWN} is a person again.</backMessage>
+              </li>
+            </actions>
+          </li>
+        </rules>
+      </li>
+    </comps>
+  </HediffDef>`] });
