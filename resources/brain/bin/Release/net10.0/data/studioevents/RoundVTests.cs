@@ -194,3 +194,70 @@ namespace __NS__
         }
     }
 
+    // ---- turrets further ----
+    public class StudioTurretTest : GameComponent
+    {
+        public static int overheats, upgrades;
+        static readonly HashSet<int> seen = new HashSet<int>();
+        public static void Seen(Building_StudioTurret t) { if (seen.Add(t.thingIDNumber)) VT.Log("turret " + t.def.defName + ": shoots at " + Building_StudioTurret.ModeLabel(t.mode) + (t.X.heatPerBurst > 0f ? ", heats " + t.X.heatPerBurst + " per burst up to " + t.X.maxHeat : "")); }
+        public StudioTurretTest(Game g) { }
+        int at = -1, step; Building_StudioTurret hot;
+        public override void FinalizeInit() { base.FinalizeInit(); at = SelfTest.On && DefDatabase<ThingDef>.AllDefsListForReading.Any(d => d.thingClass == typeof(Building_StudioTurret) || d.HasComp(typeof(CompStudioUpgrade))) ? Find.TickManager.TicksGame + 4200 : -1; }
+        public override void GameComponentTick()
+        {
+            if (at < 0 || Find.TickManager.TicksGame < at) return;
+            var map = VT.Map; if (map == null) { at = -1; return; }
+            if (step == 0)
+            {
+                // a turret that overheats, alone in a corner with four stunned enemies in front of it
+                step = 1; at = Find.TickManager.TicksGame + 1800;
+                try
+                {
+                    var hd = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(d => d.thingClass == typeof(Building_StudioTurret) && (d.GetModExtension<ModExtension_StudioTurret>()?.heatPerBurst ?? 0f) > 0f);
+                    if (hd != null)
+                    {
+                        var c = VT.Open(map, new IntVec3(map.Size.x - 30, 0, 30), 6);
+                        foreach (var z in GenAdj.OccupiedRect(c, Rot4.North, hd.size).ExpandedBy(1)) if (z.InBounds(map)) foreach (var th in z.GetThingList(map).Where(th => !(th is Pawn) && th.def.destroyable && !(th is Mote)).ToList()) th.Destroy();
+                        hot = (Building_StudioTurret)GenSpawn.Spawn(ThingMaker.MakeThing(hd, GenStuff.DefaultStuffFor(hd)), c, map, Rot4.North);
+                        hot.SetFaction(Faction.OfPlayer);
+                        if (hot.TryGetComp<CompPowerTrader>() is CompPowerTrader pt) pt.PowerOn = true;
+                        hot.TryGetComp<CompRefuelable>()?.Refuel(999f);
+                        for (int i = 0; i < 4; i++) VT.Dummy(map, c + new IntVec3(-2 + i, 0, 10), 3000);
+                        VT.Log("turret " + hd.defName + " placed alone with 4 enemies to see it overheat");
+                    }
+                }
+                catch (Exception e) { Log.Error("[Studio Events] self test: turrets further failed: " + e); }
+                return;
+            }
+            try
+            {
+                var ts = map.listerBuildings.allBuildingsColonist.OfType<Building_StudioTurret>().ToList();
+                VT.Log("turrets further: " + ts.Count + " Studio turrets on the map, overheated " + overheats + " time(s)" + (hot != null && !hot.Destroyed ? " (the corner one: " + (hot.TryGetComp<CompRefuelable>()?.Fuel.ToString("0") ?? "-") + " ammo left)" : "") + "; " + string.Join(", ", ts.Select(t => t.def.defName + " heat " + (t.heat / Mathf.Max(1f, t.X.maxHeat)).ToStringPercent() + (t.overheated ? " (cooling)" : ""))));
+                // a hunting turret: a wild animal at home becomes its target
+                var hunter = ts.FirstOrDefault();
+                if (hunter != null)
+                {
+                    var kind = DefDatabase<PawnKindDef>.AllDefsListForReading.FirstOrDefault(k => k.defName == "Hare") ?? DefDatabase<PawnKindDef>.AllDefsListForReading.First(k => k.RaceProps.Animal);
+                    var hare = (Pawn)GenSpawn.Spawn(PawnGenerator.GeneratePawn(kind, null), VT.Open(map, hunter.Position + new IntVec3(0, 0, 8), 3), map);
+                    foreach (var c in GenRadial.RadialCellsAround(hare.Position, 3f, true)) if (c.InBounds(map)) map.areaManager.Home[c] = true;
+                    hunter.mode = TurretMode.HuntWild;
+                    var tg = hunter.TryFindNewTarget();
+                    VT.Log("turret " + hunter.def.defName + " set to hunt: target " + (tg.Thing?.LabelShort ?? "none") + " (a wild " + hare.LabelShort + " at home)");
+                    hunter.mode = TurretMode.OnlyMechs;
+                    VT.Log("turret " + hunter.def.defName + " set to only mechanoids: target " + (hunter.TryFindNewTarget().Thing?.LabelShort ?? "none"));
+                    hunter.mode = TurretMode.Enemies;
+                    hare.Destroy();
+                }
+                // upgrades: the better building's blueprint goes over it
+                foreach (var b in map.listerBuildings.allBuildingsColonist.Where(b => b.TryGetComp<CompStudioUpgrade>() != null).ToList().Take(2))
+                {
+                    var c = b.TryGetComp<CompStudioUpgrade>();
+                    bool ok = c.Place();
+                    VT.Log("upgrade " + b.def.defName + " -> " + c.Props.into?.defName + ": blueprint placed " + ok + " (" + string.Join(", ", b.Position.GetThingList(map).Select(t => t.def.defName)) + ")");
+                }
+            }
+            catch (Exception e) { Log.Error("[Studio Events] self test: turrets further failed: " + e); }
+            at = -1;
+        }
+    }
+
