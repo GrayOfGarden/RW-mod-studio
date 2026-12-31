@@ -337,3 +337,18 @@ namespace __NS__
         }
     }
 
+    /// <summary>Rule action: any hit effect (what a projectile can do), done to the target.</summary>
+    public class Action_HitEffect : EventAction
+    {
+        public List<StudioHitEffect> effects = new List<StudioHitEffect>();
+        public StudioHitEffect effect;          // one effect (the Studio's rule editor writes this one)
+        public override void Do(EventContext c, Thing t)
+        {
+            var map = Runner.MapOf(t, c); var cell = Runner.CellOf(t, c);
+            if (map == null || !cell.IsValid) return;
+            var from = c.Source != null && c.Source.SpawnedOrAnyParentSpawned ? c.Source.DrawPos : cell.ToVector3Shifted();
+            if (effect != null) StudioHits.Try(effect, t, cell, map, c.Source, null, -1f, from);
+            foreach (var e in effects) if (e != null) StudioHits.Try(e, t, cell, map, c.Source, null, -1f, from);
+        }
+    }
+}
