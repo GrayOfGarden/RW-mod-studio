@@ -1,0 +1,84 @@
+// WORLD EVENTS YOU SHAPE in the builder (runtime: brain/data/studioevents/Conditions.cs, GameCondition_Studio).
+// A world event (GameConditionDef) that darkens the sky (dark enough and outdoor plants stop growing), forces a weather and
+// gives pawns under the open sky a thought now and then. The template comes with its thought and its storyteller event
+// (IncidentDef); stories and rules start / end it with "Start a world event" / "End a world event".
+'use strict';
+
+window.BUILD_TEMPLATES.push(
+  { id: 'studioCondition', cat: 'events', icon: '🌫', t: ['World event: dark sky, weather, a thought outdoors', 'Evento del mundo: cielo oscuro, clima, un pensamiento al aire libre'],
+    d: ['A world event you shape: the sky darkens (plants outdoors stop growing), a weather like fog, and pawns outdoors think something ("it smells like fireworks").', 'Un evento del mundo a tu gusto: el cielo se oscurece (las plantas de fuera dejan de crecer), un clima como niebla, y los personajes al aire libre piensan algo ("huele a fuegos artificiales").'],
+    label: ['gunpowder winds', 'vientos de pólvora'], file: 'WorldEvents', xml: [`  <GameConditionDef>
+    <defName>{P}_{N}</defName>
+    <conditionClass>{NS}.GameCondition_Studio</conditionClass>
+    <label>{L}</label>
+    <description>{D}</description>
+    <endMessage>The {L} are over.</endMessage>
+    <canBePermanent>false</canBePermanent>
+    <modExtensions>
+      <li Class="{NS}.ModExtension_StudioCondition">
+        <skyGlow>0.4</skyGlow>
+        <skyColor>(0.6, 0.52, 0.42)</skyColor>
+        <skyStrength>0.85</skyStrength>
+        <weather>Fog</weather>
+        <outdoorThought>{P}_{N}Smell</outdoorThought>
+        <thoughtEveryHours>4</thoughtEveryHours>
+      </li>
+    </modExtensions>
+  </GameConditionDef>`, `  <ThoughtDef>
+    <defName>{P}_{N}Smell</defName>
+    <durationDays>0.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>it smells like fireworks</label>
+        <description>The air outside smells of gunpowder.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>`, `  <IncidentDef>
+    <defName>{P}_{N}Event</defName>
+    <label>{L}</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>IncidentWorker_MakeGameCondition</workerClass>
+    <gameCondition>{P}_{N}</gameCondition>
+    <durationDays>10~20</durationDays>
+    <letterLabel>{L}</letterLabel>
+    <letterText>{D}</letterText>
+    <baseChance>0.2</baseChance>
+    <minRefireDays>30</minRefireDays>
+  </IncidentDef>`] },
+);
+
+const ConditionsUI = {
+  render(card, d) {
+    const e = BodyNodes.defElement();
+    const me = e && [...e.children].find(c => c.tagName === 'modExtensions');
+    const x = me && [...me.children].find(c => /ModExtension_StudioCondition$/.test(c.getAttribute('Class') || ''));
+    if (!x) { card.appendChild(el('div', 'small dim', t('cd.notStudio'))); return; }
+    const P = 'modExtensions/li[0]/';
+    const val = (n) => TabsUI.val(x, n);
+    const set = (f, v) => Builder.edit([v === '' || v == null ? { op: 'remove', path: P + f } : { op: 'set', path: P + f, value: String(v) }]);
+    const row = (label, w) => { const r = el('div', 'sefield'); r.append(el('span', 'small selab', label), w); card.appendChild(r); return r; };
+    const num = (f, label, ph, step) => { const i = el('input'); i.type = 'number'; i.step = step || '0.05'; i.value = val(f); i.placeholder = ph; i.style.width = '72px'; i.dataset.key = 'cd#' + f; i.onchange = () => set(f, i.value); row(label, i); };
+    // when it comes by itself
+    const tx = (en, es) => S.lang === 'es' ? es : en; PX.sub(card, tx('It comes by itself', 'Viene sola')); num('everyDays', tx('every (days, empty = only when something starts it)', 'cada (días, vacío = solo cuando algo la empieza)'), '0', '1'); if (+val('everyDays') > 0) { num('fromHour', tx('from this hour', 'desde esta hora'), '20', '1'); num('forHours', tx('for (hours)', 'durante (horas)'), '10', '1'); }
+    row(tx('message when it begins', 'mensaje al empezar'), PX.txt(val('saysStart'), '', 'cd#saysStart', (v) => set('saysStart', v), '200px'));
+    const gi = StudioEventsUI.defInput('HediffDef', val('gives'), (v) => set('gives', v)); gi.dataset.key = 'cd#gives'; row(tx('whoever is outdoors then may get', 'quien esté fuera entonces puede recibir'), gi); if (val('gives')) num('givesChance', tx('chance (0..1)', 'probabilidad (0..1)'), '0.05');
+    PX.sub(card, tx('The sky', 'El cielo'));
+    num('skyGlow', t('cd.skyGlow'), '-1');
+    // the sky's colour: a colour box, written as (r, g, b)
+    const m = /\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(val('skyColor') || '(0.6,0.52,0.42)');
+    const hex = m ? '#' + [m[1], m[2], m[3]].map(v => Math.round(Math.min(1, +v) * 255).toString(16).padStart(2, '0')).join('') : '#998a6b';
+    const ci = el('input'); ci.type = 'color'; ci.value = hex; ci.dataset.key = 'cd#skyColor';
+    ci.onchange = () => { const n = parseInt(ci.value.slice(1), 16); set('skyColor', `(${((n >> 16 & 255) / 255).toFixed(2)}, ${((n >> 8 & 255) / 255).toFixed(2)}, ${((n & 255) / 255).toFixed(2)})`); };
+    row(t('cd.skyColor'), ci);
+    num('skyStrength', t('cd.skyStrength'), '1');
+    const w = StudioEventsUI.defInput('WeatherDef', val('weather'), (v) => set('weather', v)); w.dataset.key = 'cd#weather'; row(t('cd.weather'), w);
+    const th = StudioEventsUI.defInput('ThoughtDef', val('outdoorThought'), (v) => set('outdoorThought', v)); th.dataset.key = 'cd#thought'; row(t('cd.thought'), th);
+    num('thoughtEveryHours', t('cd.every'), '4', '0.5');
+    card.appendChild(el('div', 'small dim', t('cd.help')));
+  },
+};
