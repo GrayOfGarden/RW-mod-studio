@@ -146,3 +146,16 @@ button.loclang.lldesc { margin: 2px 0 0 4px; align-self: flex-start; width: auto
 .szwrap { overflow: auto; max-width: 100%; margin: 4px 0; border: 1px solid rgba(255,255,255,0.15); border-radius: 4px; }
 .szcanvas { display: block; image-rendering: auto; }
 
+/* 🌄 ground and generation (biomegen.js) */
+.bgbar { display: block; margin: 4px 0; border-radius: 4px; cursor: default; max-width: 100%; }
+.bgprev { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin: 4px 0; }
+.bgcanvas { width: 500px; height: 500px; image-rendering: pixelated; border: 1px solid #555; border-radius: 4px; max-width: 100%; }
+.bglegend { min-width: 160px; line-height: 1.6; }
+.gtpics { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+.gtpics figure { margin: 0; }
+.gtpics img { max-width: 100%; border: 1px solid #555; border-radius: 4px; cursor: pointer; display: block; }
+.gtpics img.gtmap { width: 500px; aspect-ratio: 1; object-fit: cover; }
+.gtpics img.gtnear, .gtpics img.gtshow { width: 500px; height: auto; }
+.gtfacts { line-height: 1.6; margin: 4px 0; }
+.pltip { min-height: 1.4em; }
+.bgsw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: middle; margin-right: 4px; border: 1px solid rgba(0,0,0,0.4); }
