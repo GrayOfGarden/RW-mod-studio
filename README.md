@@ -12,6 +12,7 @@ ENGLISH
   - The manual is next to this file. Inside the program: the tab "Guides", and Pip, at the bottom left.
 
   to use it, download RW-mod.studio.exe and the code files, unzip the archives and put the .exe inside it, run and start making mods
+  you can find the archives in itch for easy download https://gray-of-garden.itch.io/rw-mod-studio
 
 ESPAÑOL
   Haz mods para RimWorld 1.6 y 1.7: armas, animales, pueblos, historias, lugares... sin código, o con él.
@@ -24,7 +25,8 @@ ESPAÑOL
   - El manual está junto a este archivo. Dentro del programa: la pestaña "Guías", y Pip, abajo a la izquierda.
 
   para usarlo, descarga RW-mod.studio.exe y los archivos del codigo, descomprime los archivos y pon el .exe en la carpeta, inicialo y empieza a hacer mods
-
+  pueden conseguir los archivos en itch para una descarga mas facil https://gray-of-garden.itch.io/rw-mod-studio
+  
 LICENCE / LICENCIA
   Free. Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc.
   All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.
