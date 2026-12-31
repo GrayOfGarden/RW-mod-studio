@@ -124,3 +124,25 @@ button.active, .mini.active { background: #4a5f84; border-color: #6b86b8; color:
 .stmenu { width: 290px; max-height: 440px; overflow: auto; }
 .stsw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
 .stbar button { white-space: nowrap; } .stbar > .small.dim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex-shrink: 1; } #stStatus { flex-shrink: 1; }
+/* mannequin: the second row (beard, tattoos, implants, addons, save picture) under the first */
+#pvMqBar { flex-wrap: wrap; }
+#pvMqBar .mqrow2 { flex-basis: 100%; border: 0; padding: 4px 0 0; margin: 0; background: none; }
+/* faction bases: chance + size inside a faction chip (R4) */
+.bchip input.bnum { width: 46px; padding: 0 2px; font-size: 11px; }
+.bchip input.bsize { width: 58px; padding: 0 2px; font-size: 11px; }
+.bchip input.bad { border-color: #c55; }
+/* other languages button (R1) */
+.blabrow { display: flex; gap: 4px; align-items: center; } .blabrow .blabel { flex: 1; }
+button.loclang.lldesc { margin: 2px 0 0 4px; align-self: flex-start; width: auto !important; flex: none !important; justify-self: start; }
+.llform .llrow { margin: 6px 0; } .llform .llrow input, .llform .llrow textarea { width: 100%; box-sizing: border-box; } .llform textarea { min-height: 60px; }
+.llform .llrows { max-height: 50vh; overflow: auto; min-width: 480px; }
+/* conditions, steps, gene pool rows: one line each (round R) */
+.whrow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 3px 0; }
+.whrow select, .whrow input[type=text] { width: auto !important; max-width: 220px; }
+.whrow .whnot { display: inline-flex; align-items: center; gap: 2px; }
+/* round S: the projectile's effect lines, the size-in-game canvas */
+.prrow { flex-wrap: wrap; gap: 4px; }
+.prrow b { min-width: 110px; }
+.szwrap { overflow: auto; max-width: 100%; margin: 4px 0; border: 1px solid rgba(255,255,255,0.15); border-radius: 4px; }
+.szcanvas { display: block; image-rendering: auto; }
+
