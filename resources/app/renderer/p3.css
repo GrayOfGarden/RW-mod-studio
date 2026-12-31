@@ -1,0 +1,4 @@
+/* P3 workspaces: Balance, Research, Preview, Formulas. */
+button.active, .mini.active { background: #4a5f84; border-color: #6b86b8; color: #fff; }
+.bad { color: #ff7b72; }
+
