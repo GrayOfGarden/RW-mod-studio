@@ -157,5 +157,7 @@ button.loclang.lldesc { margin: 2px 0 0 4px; align-self: flex-start; width: auto
 .gtpics img.gtmap { width: 500px; aspect-ratio: 1; object-fit: cover; }
 .gtpics img.gtnear, .gtpics img.gtshow { width: 500px; height: auto; }
 .gtfacts { line-height: 1.6; margin: 4px 0; }
+#ovSide input.gmsmall { flex: 0 0 auto; min-width: 0; width: 64px !important; }
+.ovcard > div { min-width: 0; overflow-wrap: anywhere; }
 .pltip { min-height: 1.4em; }
 .bgsw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: middle; margin-right: 4px; border: 1px solid rgba(0,0,0,0.4); }
