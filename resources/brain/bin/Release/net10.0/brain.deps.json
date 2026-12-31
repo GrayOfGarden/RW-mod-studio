@@ -1,0 +1,123 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "brain/1.0.0": {
+        "dependencies": {
+          "AssetRipper.TextureDecoder": "2.7.0",
+          "ICSharpCode.Decompiler": "11.3.0.10298",
+          "Microsoft.CodeAnalysis.CSharp": "4.14.0",
+          "System.Reflection.MetadataLoadContext": "10.0.1",
+          "ZstdSharp.Port": "0.9.1"
+        },
+        "runtime": {
+          "brain.dll": {}
+        }
+      },
+      "AssetRipper.TextureDecoder/2.7.0": {
+        "runtime": {
+          "lib/net10.0/AssetRipper.TextureDecoder.dll": {
+            "assemblyVersion": "2.7.0.0",
+            "fileVersion": "2.7.0.0"
+          }
+        }
+      },
+      "ICSharpCode.Decompiler/11.3.0.10298": {
+        "runtime": {
+          "lib/netstandard2.0/ICSharpCode.Decompiler.dll": {
+            "assemblyVersion": "11.3.0.10298",
+            "fileVersion": "11.3.0.10298"
+          }
+        }
+      },
+      "Microsoft.CodeAnalysis.Common/4.14.0": {
+        "runtime": {
+          "lib/net9.0/Microsoft.CodeAnalysis.dll": {
+            "assemblyVersion": "4.14.0.0",
+            "fileVersion": "4.1400.25.26210"
+          }
+        }
+      },
+      "Microsoft.CodeAnalysis.CSharp/4.14.0": {
+        "dependencies": {
+          "Microsoft.CodeAnalysis.Common": "4.14.0"
+        },
+        "runtime": {
+          "lib/net9.0/Microsoft.CodeAnalysis.CSharp.dll": {
+            "assemblyVersion": "4.14.0.0",
+            "fileVersion": "4.1400.25.26210"
+          }
+        }
+      },
+      "System.Reflection.MetadataLoadContext/10.0.1": {
+        "runtime": {
+          "lib/net10.0/System.Reflection.MetadataLoadContext.dll": {
+            "assemblyVersion": "10.0.0.1",
+            "fileVersion": "10.0.125.57005"
+          }
+        }
+      },
+      "ZstdSharp.Port/0.9.1": {
+        "runtime": {
+          "lib/net9.0/ZstdSharp.dll": {
+            "assemblyVersion": "0.9.1.0",
+            "fileVersion": "0.9.1.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "brain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "AssetRipper.TextureDecoder/2.7.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-B3dhudrkjRmfCz7We2n7G5HU+wGp3DLBV56QCGdaOFjweQNnnFELbW51YP/zC1gGwGhFwBEy5Dbfs0izOJojCA==",
+      "path": "assetripper.texturedecoder/2.7.0",
+      "hashPath": "assetripper.texturedecoder.2.7.0.nupkg.sha512"
+    },
+    "ICSharpCode.Decompiler/11.3.0.10298": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-4whRVvWUY81twNqzSxLiwxTlZn1oGBYIMwOILn60lv71ty3W7V6KepmSbiIsiIlylkEE9I+G0PR1zDaioLHtXw==",
+      "path": "icsharpcode.decompiler/11.3.0.10298",
+      "hashPath": "icsharpcode.decompiler.11.3.0.10298.nupkg.sha512"
+    },
+    "Microsoft.CodeAnalysis.Common/4.14.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-PC3tuwZYnC+idaPuoC/AZpEdwrtX7qFpmnrfQkgobGIWiYmGi5MCRtl5mx6QrfMGQpK78X2lfIEoZDLg/qnuHg==",
+      "path": "microsoft.codeanalysis.common/4.14.0",
+      "hashPath": "microsoft.codeanalysis.common.4.14.0.nupkg.sha512"
+    },
+    "Microsoft.CodeAnalysis.CSharp/4.14.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-568a6wcTivauIhbeWcCwfWwIn7UV7MeHEBvFB2uzGIpM2OhJ4eM/FZ8KS0yhPoNxnSpjGzz7x7CIjTxhslojQA==",
+      "path": "microsoft.codeanalysis.csharp/4.14.0",
+      "hashPath": "microsoft.codeanalysis.csharp.4.14.0.nupkg.sha512"
+    },
+    "System.Reflection.MetadataLoadContext/10.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-oR2JAGKrPXc6TjR5u7A1iovxg0U80l1xmxztI8BdqHuJtyFnsg+ddOFu3B4Cx5c39XyVZpq4109A+eCkgp4q/Q==",
+      "path": "system.reflection.metadataloadcontext/10.0.1",
+      "hashPath": "system.reflection.metadataloadcontext.10.0.1.nupkg.sha512"
+    },
+    "ZstdSharp.Port/0.9.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-aPp8RlT857yr/2KcUs1VxeSGnsdyJVoUwxcQWl1EWlt540GJ7C8ufR+nRwUX/4M5DQScwL3FkcJxw0cE7UKrAg==",
+      "path": "zstdsharp.port/0.9.1",
+      "hashPath": "zstdsharp.port.0.9.1.nupkg.sha512"
+    }
+  }
+}
