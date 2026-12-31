@@ -1,0 +1,48 @@
+// Texts of step 1 of plan 3: undo, backups, closing, search in all files, Overview filter and helper parts, deleting.
+'use strict';
+Object.assign(window.I18N_EN, {
+  'status.exitAgain': 'The brain stopped (code {code}). Starting it again…',
+  'sf.undo': 'Undo: {what}  (Ctrl+Z)', 'sf.undoNone': 'Nothing to undo (Ctrl+Z)', 'sf.redo': 'Redo: {what}  (Ctrl+Y)', 'sf.redoNone': 'Nothing to redo (Ctrl+Y)',
+  'sf.undone': 'Undone: {what}', 'sf.redone': 'Done again: {what}', 'sf.failed': 'That did not work: {error}',
+  'sf.make': 'Make: {name}', 'sf.change': 'Change: {name}', 'sf.delete': 'Delete: {name}', 'sf.folders': 'Folders',
+  'sf.changedTitle': 'Another program changed these files', 'sf.changedText': '{names} changed outside the Studio after "{what}". Going back would also remove those changes.', 'sf.changedGo': 'Go back anyway',
+  'sf.backups': '🕘 Backups', 'sf.backupsTitle': 'Backups of this mod', 'sf.backupsHelp': 'A full copy is made each time you open the mod (if something changed) and before big changes. The last 20 are kept.',
+  'sf.noBackups': 'No backups yet.', 'sf.files': '{n} files', 'sf.goBack': 'Go back to this', 'sf.see': 'Open folder', 'sf.now': 'Make one now', 'sf.close': 'Close',
+  'sf.making': 'making a backup', 'sf.restoring': 'going back to a backup', 'sf.backupFailed': 'The backup could not be made: {error}', 'sf.restoreStep': 'Go back to the backup of {when}', 'sf.restored': 'The mod is as it was on {when} ({n} files changed). Undo brings the newer one back.',
+  'sf.r.open': 'when the mod was opened', 'sf.r.hand': 'made by you', 'sf.r.before': 'before going back to another backup', 'sf.r.replace': 'before replacing in all files', 'sf.r.version': 'before adding a game version',
+  'sf.unsavedTitle': 'Save your changes?', 'sf.unsavedText': 'These have changes that are not saved:', 'sf.drawing': 'the drawing "{name}" (Art)',
+  'sf.saveAll.close': 'Save all and close', 'sf.dontSave.close': 'Close without saving', 'sf.saveAll.lang': 'Save all and go on', 'sf.dontSave.lang': 'Go on without saving', 'sf.saveAll.back': 'Save all and go on', 'sf.dontSave.back': 'Go on without saving',
+  'fa.tab': 'Search', 'fa.query': 'search in all files…', 'fa.to': 'replace with…', 'fa.case': 'Aa', 'fa.word': 'whole word', 'fa.regex': 'pattern', 'fa.replace': 'Replace all',
+  'fa.help': 'Searches every text file of the mod. Ctrl+Shift+F searches the marked text.', 'fa.saving': 'saving the open files…', 'fa.found': '{n} found in {f} files', 'fa.foundMore': 'more than {n} found (the first {n} are shown)', 'fa.none': 'Nothing found.',
+  'fa.bad': 'This pattern is not valid: {error}', 'fa.tooMany': 'Too many to replace at once: make the search more exact.', 'fa.sure': 'Replace "{a}" with "{b}": {n} places in {f} files.', 'fa.sureHelp': 'A backup is made first, and Undo brings it back.',
+  'fa.step': 'Replace "{a}" with "{b}"', 'fa.replaced': '{n} replaced in {f} files. Undo (in the Overview) brings them back.',
+  'ov.find': 'find a card…', 'ov.showAll': 'everything', 'ov.showErrors': 'with errors', 'ov.showNoPic': 'picture missing', 'ov.helpers': 'Helper parts', 'ov.helpersTip': 'Layers, jobs, hidden conditions and other pieces a thing needs to work. Off: they are folded inside the thing they belong to.',
+  'ov.parts': '{n} helper parts', 'ov.part1': '1 helper part', 'ov.shared': 'Shared parts', 'ov.sharedText': 'Pieces the Studio wrote once for the whole mod.', 'ov.hiddenCount': ' · {n} shown',
+  'bld.usedBy': 'It is still used by:', 'bld.usedMore': '… and {n} more places', 'bld.usedWarn': 'Those places will point at something that does not exist (an error in the game). You can undo the delete.', 'bld.delTitle': 'Delete "{name}"?',
+  'bld.delParts': 'It has helper parts that nothing else uses:', 'bld.delAll': 'Delete it and its parts', 'bld.delOnly': 'Delete only it', 'bld.delGo': 'Delete',
+  'se.ownPool': 'its own pool (only for this rule)', 'se.addOwnPool': '＋ a pool only for this rule',
+});
+Object.assign(window.I18N_ES, {
+  'status.exitAgain': 'El cerebro se detuvo (código {code}). Arrancándolo otra vez…',
+  'sf.undo': 'Deshacer: {what}  (Ctrl+Z)', 'sf.undoNone': 'Nada que deshacer (Ctrl+Z)', 'sf.redo': 'Rehacer: {what}  (Ctrl+Y)', 'sf.redoNone': 'Nada que rehacer (Ctrl+Y)',
+  'sf.undone': 'Deshecho: {what}', 'sf.redone': 'Hecho otra vez: {what}', 'sf.failed': 'No funcionó: {error}',
+  'sf.make': 'Crear: {name}', 'sf.change': 'Cambiar: {name}', 'sf.delete': 'Borrar: {name}', 'sf.folders': 'Carpetas',
+  'sf.changedTitle': 'Otro programa cambió estos archivos', 'sf.changedText': '{names} cambió fuera del Studio después de "{what}". Volver atrás también quitaría esos cambios.', 'sf.changedGo': 'Volver igualmente',
+  'sf.backups': '🕘 Copias', 'sf.backupsTitle': 'Copias de seguridad de este mod', 'sf.backupsHelp': 'Se hace una copia completa cada vez que abres el mod (si algo cambió) y antes de los cambios grandes. Se guardan las últimas 20.',
+  'sf.noBackups': 'Todavía no hay copias.', 'sf.files': '{n} archivos', 'sf.goBack': 'Volver a esta', 'sf.see': 'Abrir carpeta', 'sf.now': 'Hacer una ahora', 'sf.close': 'Cerrar',
+  'sf.making': 'haciendo una copia', 'sf.restoring': 'volviendo a una copia', 'sf.backupFailed': 'No se pudo hacer la copia: {error}', 'sf.restoreStep': 'Volver a la copia del {when}', 'sf.restored': 'El mod está como el {when} ({n} archivos cambiados). Deshacer trae de vuelta el más nuevo.',
+  'sf.r.open': 'al abrir el mod', 'sf.r.hand': 'hecha por ti', 'sf.r.before': 'antes de volver a otra copia', 'sf.r.replace': 'antes de reemplazar en todos los archivos', 'sf.r.version': 'antes de añadir una versión del juego',
+  'sf.unsavedTitle': '¿Guardar tus cambios?', 'sf.unsavedText': 'Esto tiene cambios sin guardar:', 'sf.drawing': 'el dibujo "{name}" (Arte)',
+  'sf.saveAll.close': 'Guardar todo y cerrar', 'sf.dontSave.close': 'Cerrar sin guardar', 'sf.saveAll.lang': 'Guardar todo y seguir', 'sf.dontSave.lang': 'Seguir sin guardar', 'sf.saveAll.back': 'Guardar todo y seguir', 'sf.dontSave.back': 'Seguir sin guardar',
+  'fa.tab': 'Buscar', 'fa.query': 'buscar en todos los archivos…', 'fa.to': 'reemplazar por…', 'fa.case': 'Aa', 'fa.word': 'palabra entera', 'fa.regex': 'patrón', 'fa.replace': 'Reemplazar todo',
+  'fa.help': 'Busca en todos los archivos de texto del mod. Ctrl+Shift+F busca el texto marcado.', 'fa.saving': 'guardando los archivos abiertos…', 'fa.found': '{n} en {f} archivos', 'fa.foundMore': 'más de {n} (se muestran las primeras {n})', 'fa.none': 'No se encontró nada.',
+  'fa.bad': 'Este patrón no es válido: {error}', 'fa.tooMany': 'Demasiados para reemplazar a la vez: haz la búsqueda más exacta.', 'fa.sure': 'Reemplazar "{a}" por "{b}": {n} sitios en {f} archivos.', 'fa.sureHelp': 'Antes se hace una copia, y Deshacer lo trae de vuelta.',
+  'fa.step': 'Reemplazar "{a}" por "{b}"', 'fa.replaced': '{n} reemplazados en {f} archivos. Deshacer (en Vista general) los trae de vuelta.',
+  'ov.find': 'buscar una tarjeta…', 'ov.showAll': 'todo', 'ov.showErrors': 'con errores', 'ov.showNoPic': 'falta la imagen', 'ov.helpers': 'Piezas de ayuda', 'ov.helpersTip': 'Capas, tareas, estados ocultos y otras piezas que una cosa necesita para funcionar. Apagado: van plegadas dentro de la cosa a la que pertenecen.',
+  'ov.parts': '{n} piezas de ayuda', 'ov.part1': '1 pieza de ayuda', 'ov.shared': 'Piezas compartidas', 'ov.sharedText': 'Piezas que el Studio escribió una vez para todo el mod.', 'ov.hiddenCount': ' · {n} a la vista',
+  'bld.usedBy': 'Todavía la usan:', 'bld.usedMore': '… y {n} sitios más', 'bld.usedWarn': 'Esos sitios apuntarán a algo que no existe (un error en el juego). Puedes deshacer el borrado.', 'bld.delTitle': '¿Borrar "{name}"?',
+  'bld.delParts': 'Tiene piezas de ayuda que nada más usa:', 'bld.delAll': 'Borrarla con sus piezas', 'bld.delOnly': 'Borrar solo esto', 'bld.delGo': 'Borrar',
+  'se.ownPool': 'su propia bolsa (solo para esta regla)', 'se.addOwnPool': '＋ una bolsa solo para esta regla',
+});
+Object.assign(window.I18N_EN, { 'mk.button': '🎲 Makers' });
+Object.assign(window.I18N_ES, { 'mk.button': '🎲 Creadores' });
