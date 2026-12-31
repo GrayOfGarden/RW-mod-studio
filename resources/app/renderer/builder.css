@@ -129,6 +129,20 @@
 .crrow { display: flex; gap: 6px; align-items: center; margin: 2px 0; }
 .crrow input[type=text] { flex: 1; }
 .crline { display: block; margin: 4px 0; }
+/* body editor */
+.bdpic { border: 1px solid #34373d; border-radius: 4px; padding: 4px; margin: 4px 0; background: #1b1d20; }
+.bdband { display: flex; gap: 6px; align-items: stretch; margin: 3px 0; }
+.bdbandname { width: 52px; color: #99a; align-self: center; }
+.bdbandrow { flex: 1; display: flex; flex-wrap: wrap; gap: 2px; min-height: 28px; }
+.bdbandrow .bdchip { min-width: 46px; }
+.bdchip { flex-basis: 0; min-width: 18px; background: #3a4f6a; border: 1px solid #5a7aa0; border-radius: 3px; font-size: 10px; padding: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.bdchip.inside { background: #4a2f3a; border: 1px dashed #a06070; }
+.bdchip.sel { outline: 2px solid #e8c37b; }
+.bdtree { max-height: 320px; overflow: auto; border: 1px solid #34373d; border-radius: 4px; margin: 4px 0; }
+.bdrow { padding: 2px 6px; cursor: pointer; font-size: 12px; white-space: nowrap; }
+.bdrow:hover { background: #2c2f35; } .bdrow.sel { background: #3a3424; } .bdrow.drop { outline: 1px dashed #e8c37b; }
+.bdname { font-weight: 600; }
+.bdedit { border-top: 1px solid #34373d; margin-top: 6px; padding-top: 4px; }
 /* grid painter */
 .lytop { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 4px 0; }
 .lytop .mini.on { background: #4a3f22; border-color: #e8c37b; }

@@ -79,6 +79,9 @@ const Builder = {
     if (!S.project) { $('stLibrary').textContent = t('ov.noProject'); return null; }
     // templates that ask their own questions (a game animal made rideable by a patch...)
     if (tp.run) return tp.run(tp);
+    // a copy of a def of the game or mods (bodies): pick which first, its XML becomes the template
+    if (tp.copyOf) { const src = await BodyEditor.pickSource(tp); if (!src) return null; tp = Object.assign({}, tp, { xml: [src] }); }
+    const body = el('div', 'bform');
     const lab = el('input'); lab.type = 'text'; lab.value = Builder.tx(tp.label); lab.id = 'bNewLabel';
     const desc = el('input'); desc.type = 'text'; desc.value = Builder.tx(tp.d); desc.id = 'bNewDesc';
     body.append(el('label', '', t('bld.name')), lab, el('label', '', t('bld.description')), desc, el('div', 'small', t('bld.nameHelp')));
@@ -1043,6 +1046,7 @@ const Builder = {
       case 'creatureCombat': CreatureAI.render(card, d); break;
       case 'harvestPart': Builder.harvestCard(card, d); break;
       case 'abilityTarget': Builder.abilityTargetCard(card, d); break;
+      case 'bodyTree': BodyEditor.render(card, d); break;
       case 'needSetup': NeedsUI.needCard(card, d); break;
       case 'layoutPaint': LayoutUI.render(card, d); break;
       case 'mainTab': TabsUI.render(card, d); break;
@@ -1390,3 +1394,24 @@ Builder.abilityTargetCard = function (card, d) {
   card.appendChild(el('div', 'small dim', t('ab.targetHelp')));
 };
 
+// A creature's body: which BodyDef it uses, and "make my own copy" to change its parts (opens the body editor).
+Builder.raceBodyCard = function (card, d) {
+  const v = Builder.view, n = Builder.node;
+  const b = v.find(d.root, 'race/body');
+  if (b) card.appendChild(v.row(b, 'race/body'));
+  const body = b ? (b.present ? b.value : b.inherited) : null;
+  const own = body && (Overview.nodes || []).some(m => m.defName === body);
+  const btn = el('button', 'mini', t(own ? 'bd.openBody' : 'bd.copyBody')); btn.dataset.key = 'bd#raceBody';
+  btn.onclick = async () => {
+    if (own) return Builder.select(body);
+    const one = body ? (await api.brain('defsOfType', { type: 'BodyDef', xml: true, only: body }))[0] : null;
+    const src = one?.xml ? '  ' + one.xml.replace(/<defName>[^<]*<\/defName>/, '<defName>{P}_{N}</defName>').replace(/<label>[^<]*<\/label>/, '<label>{L}</label>') : window.BUILD_TEMPLATES.find(x => x.id === 'bodyBlank').xml[0];
+    const keep = n.defName;
+    const made = await Builder.create(Object.assign({}, window.BUILD_TEMPLATES.find(x => x.id === 'bodyCopy'), { xml: [src] }), (d.label || 'creature') + ' body', '');
+    await Builder.select(keep);
+    await Builder.edit([{ op: 'set', path: 'race/body', value: made }]);
+    return Builder.select(made);
+  };
+  card.appendChild(btn);
+  card.appendChild(el('div', 'small dim', t('bd.raceHelp')));
+};
