@@ -1,3 +1,33 @@
+// STORYTELLING (storytellers, scenarios, traders, loot, raids, quests, letters…) and PEOPLE (humanlike races, mental breaks,
+// inspirations, interactions, recreation, work types, looks, training, Ideology / Royalty / Biotech / Anomaly kinds).
+// Big kinds start as a copy of the game's (STUDIO_COPY: pick any; P: a fixed one); a few simple kinds are made from scratch.
+'use strict';
+
+window.BUILD_CATS.push({ id: 'story', icon: '📖', t: ['Storytelling and flow', 'Narración y partida'] }, { id: 'people', icon: '🧠', t: ['Minds and society', 'Mentes y sociedad'] });
+
+{
+  const P = (id, cat, icon, type, def, en, es, label, file) => ({ id, cat, icon, copyOf: type, copyDef: def,
+    t: [en, es], d: [`Starts as a copy of the game's ${def}; change what you like.`, `Empieza como copia de ${def} del juego; cambia lo que quieras.`], label, file, xml: [''] });
+  const C = window.STUDIO_COPY;
+  window.BUILD_TEMPLATES.push(
+    // ---- storytelling ----
+    P('storyteller', 'story', '🎙', 'StorytellerDef', 'Cassandra', 'Storyteller (starts like Cassandra)', 'Narrador (empieza como Cassandra)', ['Amber Ann', 'Ana Ámbar'], 'Storytellers'),
+    C('storytellerCopy', 'story', '🎙', 'StorytellerDef', 'Storyteller', 'Narrador', ['my storyteller', 'mi narrador'], 'Storytellers'),
+    P('scenario', 'story', '🚀', 'ScenarioDef', 'Crashlanded', 'Scenario: a custom start (starts like Crashlanded)', 'Escenario: un inicio propio (empieza como Aterrizaje forzoso)', ['amber landing', 'aterrizaje ámbar'], 'Scenarios'),
+    C('scenarioCopy', 'story', '🚀', 'ScenarioDef', 'Scenario', 'Escenario', ['my scenario', 'mi escenario'], 'Scenarios'),
+    P('trader', 'story', '🐫', 'TraderKindDef', 'Caravan_Outlander_BulkGoods', 'Trader: what a caravan buys and sells', 'Comerciante: lo que compra y vende una caravana', ['amber traders', 'comerciantes ámbar'], 'Traders'),
+    C('traderCopy', 'story', '🛰', 'TraderKindDef', 'Trader (caravan, orbital, settlement)', 'Comerciante (caravana, orbital, poblado)', ['my traders', 'mis comerciantes'], 'Traders'),
+    P('loot', 'story', '🎁', 'ThingSetMakerDef', 'Reward_ItemsStandard', 'Loot table (what a reward or stash contains)', 'Tabla de botín (lo que trae una recompensa o alijo)', ['amber loot', 'botín ámbar'], 'Loot'),
+    C('lootCopy', 'story', '🎁', 'ThingSetMakerDef', 'Loot table', 'Tabla de botín', ['my loot', 'mi botín'], 'Loot'),
+    C('raidStrategyCopy', 'story', '⚔', 'RaidStrategyDef', 'Raid style (how enemies attack)', 'Estilo de asalto (cómo atacan)', ['amber assault', 'asalto ámbar'], 'Raids'),
+    C('arrivalCopy', 'story', '🪂', 'PawnsArrivalModeDef', 'How visitors / raiders arrive', 'Cómo llegan visitantes / asaltantes', ['amber arrival', 'llegada ámbar'], 'Raids'),
+    C('groupKindCopy', 'story', '👥', 'PawnGroupKindDef', 'Group kind (combat, trader, settlement…)', 'Tipo de grupo (combate, comercio, poblado…)', ['amber group', 'grupo ámbar'], 'Raids'),
+    C('incidentCopy', 'story', '📯', 'IncidentDef', 'Any game event (raid, disease, visitors…)', 'Cualquier evento (asalto, enfermedad, visitas…)', ['amber event', 'evento ámbar'], 'Events'),
+    C('questCopy', 'story', '📜', 'QuestScriptDef', 'Game quest script', 'Guion de misión del juego', ['amber quest', 'misión ámbar'], 'Quests'),
+    C('letterCopy', 'story', '✉', 'LetterDef', 'Letter kind (its colour, sound, arrow)', 'Tipo de carta (color, sonido, flecha)', ['amber letter', 'carta ámbar'], 'Letters'),
+    C('taleCopy', 'story', '🖼', 'TaleDef', 'Tale (what art can show)', 'Relato (lo que puede mostrar el arte)', ['amber tale', 'relato ámbar'], 'Tales'),
+    C('historyEventCopy', 'story', '🗓', 'HistoryEventDef', 'History event (what precepts react to)', 'Suceso histórico (al que reaccionan los preceptos)', ['amber deed', 'hazaña ámbar'], 'History'),
+    C('rulePackCopy', 'story', '🔤', 'RulePackDef', 'Text generator (names, art texts…)', 'Generador de textos (nombres, textos de arte…)', ['my names', 'mis nombres'], 'Names'),
     { id: 'names', cat: 'story', icon: '🔤', t: ['Name generator (for people, factions, places)', 'Generador de nombres (personas, facciones, lugares)'],
       d: ['Makes names from parts: "[first] of [place]" with lists for each part. Factions, people kinds and places can use it.', 'Crea nombres a partir de partes: "[first] de [place]" con listas para cada parte. Facciones, tipos de personas y lugares pueden usarlo.'],
       label: ['amber names', 'nombres ámbar'], file: 'Names', xml: [`  <RulePackDef>
