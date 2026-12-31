@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:">
+  <title>RW-mod studio</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="workspaces.css">
+  <link rel="stylesheet" href="forms.css">
+  <link rel="stylesheet" href="p3.css">
+  <link rel="stylesheet" href="maker.css">
+  <link rel="stylesheet" href="sprites.css">
+  <link rel="stylesheet" href="builder.css">
+  <link rel="stylesheet" href="simple.css">
+</head>
+<body>
+  <div id="top">
+    <span class="brand">RW-mod studio</span>
+    <div id="wsbar">
+      <button class="wstab" data-ws="overview" data-t="ws.overview"></button>
+      <button class="wstab" data-ws="script" data-t="ws.script"></button>
+      <button class="wstab" data-ws="art" data-t="ws.art"></button>
+      <button class="wstab" data-ws="animation" data-t="ws.animation"></button>
+      <button class="wstab" data-ws="textures" data-t="ws.textures"></button>
+      <button class="wstab" data-ws="formulas" data-t="ws.formulas"></button>
+      <button class="wstab" data-ws="balance" data-t="ws.balance"></button>
+      <button class="wstab" data-ws="research" data-t="ws.research"></button>
+      <button class="wstab" data-ws="stories" data-t="ws.stories"></button>
+      <button class="wstab" data-ws="preview" data-t="ws.preview"></button>
+      <button class="wstab" data-ws="test" data-t="ws.test"></button>
+      <button class="wstab" data-ws="code" data-t="ws.code"></button>
+      <button class="wstab" data-ws="translate" data-t="ws.translate"></button>
+    </div>
+    <span id="projectName" class="project"></span>
+    <span class="spacer"></span>
+    <button id="btnSave" data-t="ui.save"></button>
+    <button id="btnCheck" data-t="ui.checkMod"></button>
+    <button id="btnDoctor" data-t="ui.doctor"></button>
+    <button id="btnCopyGame" data-t="ui.copyGame"></button>
+    <label class="small"><span data-t="ui.gameVersion"></span>
+      <select id="selVersion"><option value="1.7">1.7</option><option value="1.6">1.6</option></select>
+    </label>
+    <span class="lang">
+      <button id="btnEn" class="langbtn">EN</button><button id="btnEs" class="langbtn">ES</button>
+    </span>
+  </div>
+
+
+  <!-- OVERVIEW -->
+  <div id="ws-overview" class="ws hidden">
+    <div class="ovbar"><button id="ovAdd" class="primary" data-t="bld.add"></button><button id="ovMaker" data-t="mk.button"></button><button id="ovAddon" data-t="ad.button"></button><button id="ovBring" data-t="br.button"></button><button id="ovSame" data-t="sm.button"></button><button id="ovReplace" data-t="rp.button"></button><button id="ovFolder" data-t="ov.folder"></button>
+      <span class="ovundo"><button id="ovUndo" class="mini" disabled>↶</button><button id="ovRedo" class="mini" disabled>↷</button><button id="ovBackups" class="mini" data-t="sf.backups"></button></span>
+      <input id="ovFind" type="text" autocomplete="off"><select id="ovShow"><option value="" data-t="ov.showAll"></option><option value="errors" data-t="ov.showErrors"></option><option value="nopic" data-t="ov.showNoPic"></option></select>
+      <span id="ovStats"></span><span class="spacer"></span>
+      <label class="small" id="ovHelpersL"><input type="checkbox" id="ovHelpers"> <span data-t="ov.helpers"></span></label>
+      <label class="small"><input type="checkbox" id="ovLines" checked> <span data-t="ov.lines"></span></label>
+      <button id="ovRefresh" data-t="ov.refresh"></button></div>
+    <div id="ovScroll" class="ovscroll"><svg id="ovSvg"></svg><div id="ovCards" class="ovcards"></div></div>
+    <div id="ovSide" class="ovside"></div>
+  </div>
+
+  <!-- SCRIPT (the editor of P1) -->
+  <!-- C#: your own code and the code of the game -->
+  <div id="ws-code" class="ws hidden">
+    <div id="cdMain">
+      <div id="cdLeft"></div>
+      <div id="cdCenter"><div id="cdBar"></div><div id="cdEdWrap"><div id="cdEditor"></div><div id="cdHello"></div></div></div>
+      <div id="cdRight"></div>
+    </div>
+  </div>
+
+  <div id="ws-script" class="ws hidden">
+  <div id="main">
+    <div id="left">
+      <div class="tabs small">
+        <button class="ltab active" data-pane="files" data-t="ui.files"></button>
+        <button class="ltab" data-pane="library" data-t="ui.library"></button>
+        <button class="ltab" data-pane="search" data-t="fa.tab"></button>
+      </div>
+      <div id="pane-files" class="pane">
+        <div id="tree" class="tree"></div>
+        <div id="noProject" class="hint" data-t="ui.noProject"></div>
+      </div>
+      <div id="pane-library" class="pane hidden">
+        <select id="libType"></select>
+        <input id="libSearch" type="text" autocomplete="off">
+        <div id="libResults" class="list"></div>
+      </div>
+      <div id="pane-search" class="pane hidden">
+        <input id="faQuery" type="text" autocomplete="off">
+        <div class="faopts small"><label><input type="checkbox" id="faCase"> <span data-t="fa.case"></span></label> <label><input type="checkbox" id="faWord"> <span data-t="fa.word"></span></label> <label><input type="checkbox" id="faRegex"> <span data-t="fa.regex"></span></label></div>
+        <div class="faopts"><input id="faTo" type="text" autocomplete="off"><button id="faReplace" class="mini" data-t="fa.replace"></button></div>
+        <div id="faInfo" class="small"></div>
+        <div id="faResults" class="list"></div>
+      </div>
+    </div>
+
+    <div id="center">
+      <div id="tabrow"><div id="tabbar"></div>
+        <div id="viewSwitch"><button data-mode="xml">XML</button><button data-mode="form" data-t="form.form"></button><button data-mode="both" data-t="form.both"></button></div></div>
+      <div id="editorWrap" class="mode-xml">
+        <div id="editor"></div>
+        <div id="formView" class="formview"></div>
+        <div id="welcome" class="welcome">
+          <h1>RW-mod studio</h1>
+          <p data-t="ui.welcome1"></p>
+          <p data-t="ui.welcome2"></p>
+        </div>
+        <div id="imageView" class="imageview hidden"><img id="imageImg"><div id="imageInfo" class="small"></div></div>
+      </div>
+      <div id="bottom">
+        <div class="bottomhead"><span data-t="ui.problems"></span> <span id="probCount" class="small"></span>
+          <span class="spacer"></span>
+          <label class="small"><input type="checkbox" id="chkSpelling" checked> <span data-t="ui.showSpelling"></span></label>
+        </div>
+        <div id="problems" class="list"></div>
+      </div>
+    </div>
+
+    <div id="right">
+      <div class="piphead"><span class="pipface">◕‿◕</span> <b>Pip</b> <span class="small" data-t="pip.subtitle"></span></div>
+      <div id="pipLight" class="light gray"><span class="dot"></span><span id="pipLightText"></span></div>
+      <div id="pipNow" class="pipbox"></div>
+      <div id="pipTips" class="pipbox"></div>
+      <div class="pipsearch">
+        <input id="qaSearch" type="text" autocomplete="off">
+        <div id="qaResults" class="list"></div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ART and ANIMATION share one editor -->
+  <div id="ws-art" class="ws hidden">
+    <div id="artOpts" class="artopts"></div>
+    <div id="artSides" class="artsides hidden"></div>
+    <div class="artmain">
+      <div id="artTools" class="arttools"></div>
+      <div id="artStage" class="artstage"><canvas id="artCanvas"></canvas><canvas id="artOverlay"></canvas><div id="artInfo" class="artinfo"></div></div>
+      <div id="artSide" class="artside">
+        <div class="panel"><div class="ph" data-t="art.colors"></div><div id="artColors"></div></div>
+        <div class="panel grow"><div class="ph"><span data-t="art.layers"></span></div><div id="artLayers"></div></div>
+        <div class="panel grow2"><div class="ph" data-t="art.references"></div><div id="artRefs"></div></div>
+      </div>
+    </div>
+    <div id="artTimeline" class="arttimeline"></div>
+  </div>
+
+  <!-- TEXTURES (procedural) -->
+  <div id="ws-textures" class="ws hidden">
+    <div class="procmain">
+      <div class="procstack"><div class="ph" data-t="tex.steps"></div><div id="procSteps"></div><div id="procAdd" class="procadd"></div></div>
+      <div class="procview"><canvas id="procCanvas"></canvas><div class="small" id="procInfo"></div></div>
+      <div class="procside"><div class="ph" data-t="tex.output"></div><div id="procOut"></div></div>
+    </div>
+  </div>
+
+  <!-- TEST: check, export, test run in RimWorld, the game's log -->
+  <div id="ws-test" class="ws hidden">
+    <div class="testws">
+      <div class="testcol">
+        <section class="tsec">
+          <h3 data-t="test.check"></h3>
+          <p class="small" data-t="test.checkText"></p>
+          <button id="tCheck" data-t="test.checkBtn"></button>
+          <div id="tCheckOut" class="tout"></div>
+        </section>
+        <section class="tsec">
+          <h3 data-t="test.export"></h3>
+          <p class="small" data-t="test.exportText"></p>
+          <div class="row2"><button id="tExportFolder" data-t="test.exportFolder"></button><button id="tExportZip" data-t="test.exportZip"></button></div>
+          <div id="tExportOut" class="tout"></div>
+        </section>
+        <section class="tsec">
+          <h3 data-t="test.run"></h3>
+          <p class="small" data-t="test.runText"></p>
+          <label class="tline"><input type="radio" name="tMods" id="tModsMine" checked> <span data-t="test.modsMine"></span></label>
+          <label class="tline"><input type="radio" name="tMods" id="tModsFull"> <span data-t="test.modsFull"></span></label>
+          <label class="tline"><input type="checkbox" id="tQuick" checked> <span data-t="test.quick"></span></label>
+          <label class="tline"><input type="checkbox" id="tDev" checked> <span data-t="test.dev"></span></label>
+          <div class="small tmods" id="tModList"></div>
+          <div class="tline small"><span data-t="test.saveFolder"></span> <code id="tSaveDir"></code>
+            <button id="tSaveChange" class="mini" data-t="test.change"></button><button id="tSaveOpen" class="mini" data-t="test.open"></button></div>
+          <div class="row2"><button id="tStart" class="primary" data-t="test.start"></button><button id="tLive" disabled></button><button id="tStop" data-t="test.stop" disabled></button></div>
+          <div id="tRunOut" class="tout"></div>
+          <p class="small dim" data-t="test.logNote"></p>
+        </section>
+      </div>
+      <div class="testlog">
+        <div class="ph"><span data-t="test.log"></span><span class="spacer"></span>
+          <button id="tFMine" class="mini tf" data-f="mine" data-t="test.fMine"></button>
+          <button id="tFErrors" class="mini tf active" data-f="errors" data-t="test.fErrors"></button>
+          <button id="tFAll" class="mini tf" data-f="all" data-t="test.fAll"></button>
+          <button id="tReadLog" class="mini" data-t="test.readLog"></button>
+        </div>
+        <div id="tLogSum" class="tlogsum small"></div>
+        <div id="tLog" class="tloglist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULAS: calculators with the game's formulas -->
+  <div id="ws-formulas" class="ws hidden">
+    <div class="fmmain"><div id="fmNav" class="fmnav"></div><div id="fmBody" class="fmbody"></div></div>
+  </div>
+
+  <!-- BALANCE: your defs next to the game's -->
+  <div id="ws-balance" class="ws hidden">
+    <div class="balbar"><div id="balKinds" class="balkinds"></div><span class="spacer"></span>
+      <label class="small"><input type="checkbox" id="balAll"> <span data-t="bal.allMods"></span></label>
+      <label class="small"><input type="checkbox" id="balTech" checked> <span data-t="bal.sameTech"></span></label>
+      <label class="small"><input type="checkbox" id="balHidden"> <span data-t="bal.showHidden"></span></label>
+      <input id="balSearch" type="text" class="balsearch" autocomplete="off"></div>
+    <div id="balDirty" class="baldirty hidden"><span data-t="bal.dirty"></span> <button id="balSave" class="mini" data-t="bal.saveAll"></button></div>
+    <div id="balSummary" class="balsum small"></div>
+    <div class="balscroll"><table id="balTable" class="baltable"></table></div>
+  </div>
+
+  <!-- RESEARCH: the tree -->
+  <div id="ws-research" class="ws hidden">
+    <div class="resbar"><select id="resTab"></select><input id="resSearch" type="text" autocomplete="off"><button id="resReload" class="mini" data-t="ov.refresh"></button>
+      <span id="resNote" class="small"></span><span class="spacer"></span><span class="small" data-t="res.help"></span></div>
+    <div class="resmain"><div id="resScroll" class="resscroll"><svg id="resSvg"></svg><div id="resNodes" class="resnodes"></div></div><div id="resSide" class="resside"></div></div>
+  </div>
+
+  <!-- STORIES: the node editor for events and quests (Studio Stories) -->
+  <div id="ws-stories" class="ws hidden">
+    <div class="stbar"><button id="stNew" class="primary" data-t="st.new"></button><button id="stAddNode" data-t="st.addNode"></button><button id="stUndo" class="mini" data-t="st.undo"></button><button id="stRedo" class="mini" data-t="st.redo"></button><button id="stFit" class="mini" data-t="st.fit"></button>
+      <span id="stStatus" class="small dim"></span><span class="spacer"></span><span class="small dim" data-t="st.barHelp"></span><button id="stDelete" class="mini fdel" data-t="st.delete"></button></div>
+    <div class="stmain"><div id="stList" class="stlist"></div><div id="stCanvas" class="stcanvas"><div id="stWorld" class="stworld"></div><div id="stEmpty" class="hint stempty" data-t="st.empty"></div></div><div id="stSide" class="stside"></div></div>
+  </div>
+
+  <!-- PREVIEW: how a def looks in the game -->
+  <div id="ws-preview" class="ws hidden">
+    <div class="pvbar"><select id="pvDef"></select>
+      <span id="pvRot" class="pvrot"><button data-rot="south" data-t="pv.south"></button><button data-rot="east" data-t="pv.east"></button><button data-rot="north" data-t="pv.north"></button><button data-rot="west" data-t="pv.west"></button></span>
+      <label class="small"><span data-t="pv.stuff"></span> <select id="pvStuff"></select></label>
+      <label class="small"><span data-t="pv.floor"></span> <select id="pvFloor"></select></label>
+      <label class="small"><span data-t="pv.zoom"></span> <select id="pvZoom"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+      <label class="small"><span data-t="pv.skin"></span> <input type="color" id="pvSkin" value="#d9a77c"></label>
+      <label class="small"><span data-t="pv.hair"></span> <input type="color" id="pvHair" value="#5a3b22"></label>
+      <button id="pvReload" class="mini" data-t="ov.refresh"></button></div>
+    <div class="pvmain"><canvas id="pvCanvas"></canvas><div id="pvInfo" class="pvinfo small"></div></div>
+  </div>
+  <div id="ws-translate" class="ws hidden"><div id="translateBody" class="translate"></div></div>
+
+  <div id="status">
+    <span id="stLibrary"></span>
+    <span class="spacer"></span>
+    <span id="busy" class="hidden"><span class="bar"><span class="fill"></span></span><span class="txt"></span></span>
+    <span id="stCursor"></span>
+  </div>
+
+  <script src="../i18n/en.js"></script>
+  <script src="../i18n/es.js"></script>
+  <script src="../i18n/ws.js"></script>
+  <script src="../i18n/testws.js"></script>
+  <script src="../i18n/forms.js"></script>
+  <script src="../i18n/p3ws.js"></script>
+  <script src="../i18n/builder.js"></script>
+  <script src="../i18n/bodydraw.js"></script>
+  <script src="../i18n/events.js"></script>
+  <script src="../i18n/stories.js"></script>
+  <script src="../i18n/p4.js"></script>
+  <script src="../i18n/p5.js"></script>
+  <script src="../i18n/p6.js"></script>
+  <script src="../i18n/p7.js"></script>
+  <script src="../i18n/p8.js"></script>
+  <script src="../i18n/tabs.js"></script>
+  <script src="../i18n/more.js"></script>
+  <script src="../i18n/code.js"></script>
+  <script src="../helpdata/qa.js"></script>
+  <script src="../templates/templates.js"></script>
+  <script src="../vendor/monaco/vs/loader.js"></script>
+  <script src="formdata.js"></script>
+  <script src="builderdata.js"></script>
+  <script src="busy.js"></script>
+  <script src="app.js"></script>
+  <script src="forms.js"></script>
+  <script src="formulas.js"></script>
+  <script src="safety.js"></script>
+  <script src="findall.js"></script>
+  <script src="overview.js"></script>
+  <script src="builder.js"></script>
+  <script src="simple.js"></script>
+  <script src="art.js"></script>
+  <script src="proc.js"></script>
+  <script src="testws.js"></script>
+  <script src="gametest.js"></script>
+  <script src="balance.js"></script>
+  <script src="research.js"></script>
+  <script src="preview.js"></script>
+  <script src="mannequin.js"></script>
+  <script src="splitter.js"></script>
+  <script src="bodydraw.js"></script>
+  <script src="events.js"></script>
+  <script src="storydata.js"></script>
+  <script src="storyedit.js"></script>
+  <script src="patchtest.js"></script>
+  <script src="addon.js"></script>
+  <script src="creatures.js"></script>
+  <script src="bodyeditor.js"></script>
+  <script src="needsui.js"></script>
+  <script src="whenui.js"></script>
+  <script src="vehicleart.js"></script>
+  <script src="vehiclesui.js"></script>
+  <script src="activitiesui.js"></script>
+  <script src="armoryui.js"></script>
+  <script src="mountsui.js"></script>
+  <script src="poolsui.js"></script>
+  <script src="biomegen.js"></script>
+  <script src="sizeui.js"></script>
+  <script src="vehiclepaint.js"></script>
+  <script src="tabsui.js"></script>
+  <script src="valuesui.js"></script>
+  <script src="partsui.js"></script>
+  <script src="conditionsui.js"></script>
+  <script src="worldui.js"></script>
+  <script src="planet_data.js"></script>
+  <script src="planet.js"></script>
+  <script src="thingsui.js"></script>
+  <script src="peopleui.js"></script>
+  <script src="mediaui.js"></script>
+  <script src="translate.js"></script>
+  <script src="autotr.js"></script>
+  <script src="loclang.js"></script>
+  <script src="toolsui.js"></script>
+  <script src="namegen.js"></script>
+  <script src="makertags.js"></script>
+  <script src="sentencedata.js"></script>
+  <script src="sentences.js"></script>
+  <script src="maker.js"></script>
+  <script src="namemaker.js"></script>
+  <script src="namesui.js"></script>
+  <script src="speciesui.js"></script>
+  <script src="makerracedata.js"></script>
+  <script src="makerrace.js"></script>
+  <script src="fielddice.js"></script>
+  <script src="shapes.js"></script>
+  <script src="spritekit.js"></script>
+  <script src="spritekit2.js"></script>
+  <script src="spritekit3.js"></script>
+  <script src="spritekit4.js"></script>
+  <script src="spritehair.js"></script>
+  <script src="spritekit5.js"></script>
+  <script src="spritekit6.js"></script>
+  <script src="spriteparts.js"></script>
+  <script src="spritetattoo.js"></script>
+  <script src="spritekit7.js"></script>
+  <script src="spritekit8.js"></script>
+  <script src="spritekit9.js"></script>
+  <script src="spritekit10.js"></script>
+  <script src="spritekit11.js"></script>
+  <script src="spritekit12.js"></script>
+  <script src="spritepose.js"></script>
+  <script src="spriteface.js"></script>
+  <script src="spriteclone.js"></script>
+  <script src="drawer.js"></script>
+  <script src="spritelib.js"></script>
+  <script src="spriteshots.js"></script>
+  <script src="spritekit15.js"></script>
+  <script src="spritekit13.js"></script>
+  <script src="spritekit14.js"></script>
+  <script src="spritekit16.js"></script>
+  <script src="sprites.js"></script>
+  <script src="spritemine.js"></script>
+  <script src="spritetone.js"></script>
+  <script src="bodyparts.js"></script>
+  <script src="spritemore.js"></script>
+  <script src="makerguns.js"></script>
+  <script src="makerpower.js"></script>
+  <script src="makercreature.js"></script>
+  <script src="makerwork.js"></script>
+  <script src="makerturret.js"></script>
+  <script src="makershot.js"></script>
+  <script src="makervehicle.js"></script>
+  <script src="makermachine.js"></script>
+  <script src="makerstore.js"></script>
+  <script src="makerwall.js"></script>
+  <script src="wishesui.js"></script>
+  <script src="makerfarm.js"></script>
+  <script src="makerkitchen.js"></script>
+  <script src="makerammo.js"></script>
+  <script src="makerschool.js"></script>
+  <script src="makerroutine.js"></script>
+  <script src="makerart.js"></script>
+  <script src="makerfaction.js"></script>
+  <script src="makertraits.js"></script>
+  <script src="makerset.js"></script>
+  <script src="makerbody.js"></script>
+  <script src="makerquest.js"></script>
+  <script src="makermix.js"></script>
+  <script src="makerruin.js"></script>
+  <script src="makerbiome.js"></script>
+  <script src="invent.js"></script>
+  <script src="lifeui.js"></script>
+  <script src="marksui.js"></script>
+  <script src="savedoctor.js"></script>
+  <script src="dupes.js"></script>
+  <script src="bring.js"></script>
+  <script src="samething.js"></script>
+  <script src="replacepic.js"></script>
+  <script src="compat.js"></script>
+  <script src="doctor.js"></script>
+  <script src="update.js"></script>
+  <script src="moreui.js"></script>
+  <script src="beliefsui.js"></script>
+  <script src="cehelper.js"></script>
+  <script src="tunerui.js"></script>
+  <script src="colourui.js"></script>
+  <script src="spritewall.js"></script>
+  <script src="spritefilm.js"></script>
+  <script src="nestui.js"></script>
+  <script src="liveui.js"></script>
+  <script src="welcome.js"></script>
+  <script src="shapeedit.js"></script>
+  <script src="scenarioui.js"></script>
+  <script src="placesui.js"></script>
+  <script src="techtree.js"></script>
+  <script src="artfx.js"></script>
+  <script src="formulasws.js"></script>
+  <script src="../helpdata/codetemplates.js"></script>
+  <script src="ruletocode.js"></script>
+  <script src="../helpdata/functions.js"></script>
+  <script src="codefuncs.js"></script>
+  <script src="codews.js"></script>
+  <script src="workspaces.js"></script>
+</body>
+</html>
