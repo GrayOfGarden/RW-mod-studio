@@ -65,3 +65,39 @@ namespace __NS__
             {
                 foreach (var p in DefDatabase<StudioPoolDef>.AllDefsListForReading)
                     VT.Log("pool " + p.defName + " (" + p.entries.Count + " entries): " + string.Join(" | ", Enumerable.Range(0, 4).Select(_ => string.Join(", ", p.Roll().Select(x => x.Label)))));
+                foreach (var d in DefDatabase<ThingDef>.AllDefsListForReading.Where(d => d.HasComp(typeof(CompStudioRoll))))
+                {
+                    foreach (QualityCategory q in Enum.GetValues(typeof(QualityCategory)))
+                    {
+                        var t = (ThingWithComps)ThingMaker.MakeThing(d, GenStuff.DefaultStuffFor(d));
+                        t.TryGetComp<CompQuality>()?.SetQuality(q, ArtGenerationContext.Colony);
+                        var c = t.TryGetComp<CompStudioRoll>();
+                        var verb = t.def.Verbs?.FirstOrDefault();
+                        VT.Log("rolled " + d.defName + " " + q + ": \"" + t.LabelCap + "\" - " + string.Join("; ", c.Lines()) + " | damage x" + t.GetStatValue(StatDefOf.RangedWeapon_DamageMultiplier).ToString("0.00") + ", cooldown " + t.GetStatValue(StatDefOf.RangedWeapon_Cooldown).ToString("0.00") + " s, value " + t.MarketValue.ToString("0") + (c.Look != null ? ", looks like " + c.Look.defName : "") + ", graphic " + (t.Graphic?.path ?? "?"));
+                        if (q == QualityCategory.Legendary && gun == null && d.IsRangedWeapon) gun = t; else t.Destroy();
+                    }
+                }
+                if (gun != null)
+                {
+                    shooter = VT.NewColonist(map, map.Center + new IntVec3(-30, 0, 20));
+                    if (shooter != null)
+                    {
+                        shooter.equipment.DestroyAllEquipment();
+                        shooter.equipment.AddEquipment(gun);
+                        var v = shooter.equipment.PrimaryEq.PrimaryVerb;
+                        if (v is Verb_StudioShoot vs) vs.Fix();
+                        var rc = gun.TryGetComp<CompStudioRoll>(); rc.extraWords = new List<string> { "homing", "split:3" };
+                        VT.Log("rolled gun in " + shooter.LabelShort + "'s hands: range " + v.EffectiveRange.ToString("0.0") + " (def " + v.verbProps.range + "), bullets per shot " + v.BurstShotCount + " (def " + v.verbProps.burstShotCount + "), verb " + v.GetType().Name);
+                        target = VT.Dummy(map, shooter.Position + new IntVec3(0, 0, 8), 2400);
+                        if (target != null) { shooter.drafter.Drafted = true; shooter.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.AttackStatic, target), JobTag.Misc); }
+                    }
+                }
+                step = 1; at = Find.TickManager.TicksGame + 1500; return;
+            }
+            VT.Log("pools after 25 s: rolled items " + rolls + " times, rule picks " + picked + ", Studio bullets fired " + StudioArmoryTest.fired + ", homing turns " + StudioArmoryTest.homed + ", splits " + StudioArmoryTest.splits + (target != null ? ", the target " + (target.Dead ? "died" : "hurt " + target.health.hediffSet.hediffs.Count(h => h is Hediff_Injury) + " wounds") : ""));
+            if (shooter != null && !shooter.Dead && shooter.drafter != null) shooter.drafter.Drafted = false;
+            if (target != null && target.Spawned && !target.Dead) target.Destroy();
+            at = -1;
+        }
+    }
+
